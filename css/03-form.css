@@ -1,0 +1,439 @@
+    /* ================= FORM FIELDS ================= */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--slate);
+      min-height: 20px;
+    }
+    .item-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFFFFF;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea { height: auto; min-height: 54px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+    }
+    input:disabled, select:disabled {
+      background: #F3F4F6;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .fire-alert {
+      color: var(--red) !important;
+      font-weight: 800 !important;
+      border-color: var(--red) !important;
+      background: var(--red-soft) !important;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .input-group {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: #FFFFFF;
+      overflow: hidden;
+      height: 36px;
+      flex: 1;
+      min-width: 0;
+    }
+    .input-group:focus-within {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+    }
+    .input-group input,
+    .input-group select {
+      border: none !important;
+      box-shadow: none !important;
+      height: 34px;
+      min-width: 0;
+      flex: 1;
+      padding: 4px 8px;
+    }
+    .input-prefix, .input-suffix {
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #F9FAFB;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+    }
+    .input-suffix {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    /* Radio & Checkbox Pills (Red Theme) */
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .option-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      min-height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+    .option-pill:hover { border-color: var(--red); }
+    .option-pill input {
+      accent-color: var(--red);
+      margin: 0;
+      cursor: pointer;
+    }
+    .option-pill:has(input:checked) {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    /* Quick Pick Chips */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .q-chip {
+      border: 1px solid var(--border-strong);
+      background: #F9FAFB;
+      color: var(--slate);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .q-chip:hover { border-color: var(--red); color: var(--red); }
+    .q-chip.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+
+    /* Inline Notice / Hint Boxes */
+    .hint-box {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--slate);
+      line-height: 1.48;
+    }
+    .hint-box:empty { display: none; }
+    .hint-box.ok {
+      background: var(--success-bg);
+      border-color: #86EFAC;
+      color: var(--success);
+    }
+    .hint-box.warn {
+      background: var(--warn-bg);
+      border-color: #FCD34D;
+      color: var(--warn);
+    }
+    .hint-box.danger {
+      background: var(--danger-bg);
+      border-color: #FCA5A5;
+      color: var(--danger);
+    }
+    .inline-notice-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 100%;
+    }
+    .inline-notice-col .hint-box {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* OH + Beam/Room + PIT Stacked Card */
+    .oh-stack-box {
+      background: #FAFAFB;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    /* Floor Elevation Horizontal Strip (Right below PIT) */
+    .floor-strip-box {
+      background: #FAFAFB;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .floor-strip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .floor-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .floor-chip-input {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #FFFFFF;
+      overflow: hidden;
+      height: 34px;
+    }
+    .floor-chip-input:focus-within {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.14);
+    }
+    .floor-chip-input span {
+      padding: 0 7px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 11.5px;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      border-right: 1px solid var(--red-border);
+    }
+    .floor-chip-input input {
+      width: 74px;
+      height: 32px;
+      border: none !important;
+      box-shadow: none !important;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 2px 5px;
+    }
+    .floor-summary-line {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--slate);
+      background: #FFFFFF;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+
+    /* Motor Card */
+    .motor-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FAFAFB;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .motor-thumb {
+      width: 60px;
+      height: 46px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    /* ================= VISUAL MODEL SELECTORS (CABIN, FLOOR, CEILING, HANDRAIL) ================= */
+    .cabin-hero-card {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      background: #FAFAFB;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 100%;
+      min-height: 280px;
+    }
+    .cabin-hero-thumb {
+      width: 142px;
+      aspect-ratio: 9 / 16;
+      border-radius: 8px;
+      border: 2px solid var(--red-border);
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      cursor: zoom-in;
+      user-select: none;
+    }
+    .cabin-hero-thumb svg { width: 100%; height: 100%; display: block; }
+
+    .visual-grid {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    /* Synchronized 50% compact size & 4:3 aspect ratio for BOTH Floor & Ceiling */
+    .visual-grid.floor-grid,
+    .visual-grid.ceiling-grid {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    /* Handrail: 8 compact thumbnails in 1 single row on desktop */
+    .visual-grid.handrail-grid {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .visual-grid.cabin-modal-grid {
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .visual-item {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 7px;
+      background: #FFFFFF;
+      padding: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .visual-item:hover { border-color: var(--red); transform: translateY(-1px); }
+    .visual-item.active {
+      border-color: var(--red);
+      background: var(--red-soft);
+      box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.2);
+    }
+    .visual-thumb {
+      width: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #F3F4F6;
+      margin-bottom: 3px;
+    }
+    .visual-thumb.ratio-9-16 { aspect-ratio: 9 / 16; }
+    .visual-thumb.ratio-4-3 { aspect-ratio: 4 / 3; }
+    .visual-thumb.ratio-handrail { aspect-ratio: 16 / 8; }
+    .visual-thumb svg { width: 100%; height: 100%; display: block; }
+    .visual-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .zoom-tip {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Press-and-Hold Zoom Overlay */
+    .zoom-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.72);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 20px;
+    }
+    .zoom-overlay.show { display: flex; }
+    .zoom-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      border: 2px solid var(--red);
+      text-align: center;
+      max-width: 90vw;
+      max-height: 90vh;
+    }
+    .zoom-card .zoom-stage {
+      width: 320px;
+      max-width: 78vw;
+      margin: 0 auto 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .zoom-card .zoom-stage.tall { width: 250px; aspect-ratio: 9/16; }
+    .zoom-card .zoom-stage.wide { width: 420px; aspect-ratio: 4/3; }
+    .zoom-card .zoom-stage.rail { width: 440px; aspect-ratio: 16/8; }
+    .zoom-card .zoom-stage svg { width: 100%; height: 100%; display: block; }
+    .zoom-caption { font-size: 14px; font-weight: 800; color: var(--red); }
+

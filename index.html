@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUJIALPHA - Bảng Tư Vấn Thông Số Kỹ Thuật Thang Máy</title>
+  <!-- BUILD:CSS-START (build.py thay khối này bằng <style> khi ghép 1 file) -->
+  <link rel="stylesheet" href="css/01-base.css" />
+  <link rel="stylesheet" href="css/02-layout.css" />
+  <link rel="stylesheet" href="css/03-form.css" />
+  <link rel="stylesheet" href="css/04-modal.css" />
+  <link rel="stylesheet" href="css/05-preview-print.css" />
+  <link rel="stylesheet" href="css/06-cad-live.css" />
+  <link rel="stylesheet" href="css/07-responsive-print.css" />
+  <link rel="stylesheet" href="css/08-cad-tabs.css" />
+  <link rel="stylesheet" href="css/09-validation.css" />
+  <link rel="stylesheet" href="css/10-laptop-zoom.css" />
+  <!-- BUILD:CSS-END -->
+</head>
+<body>
+
+  <!-- FIXED TOP TOOLBAR -->
+<!-- KHUNG GHIM CỐ ĐỊNH CẢ 3 THANH -->
+  <div class="pinned-top-stack" id="pinnedTopStack">
+    <!-- 1. FIXED TOP TOOLBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-brand">
+          <img class="js-brand-logo" alt="FUJIALPHA Logo" />
+          <span class="topbar-title">BẢNG TƯ VẤN THÔNG SỐ KỸ THUẬT THANG MÁY</span>
+        </div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="btnModeEdit" onclick="setViewMode('edit')">✏️ Nhập liệu</button>
+          <button type="button" class="mode-btn" id="btnModePreview" onclick="setViewMode('preview')">📄 Xem trước / In A4</button>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn topbar-file-btn" onclick="packProjectToJsonFile(false)" title="Lưu toàn bộ phương án thành file .json (chọn thư mục) • Ctrl+S">📦 Đóng gói hồ sơ</button>
+        <button type="button" class="btn topbar-file-btn" onclick="openProjectFromJsonFile()" title="Mở lại hồ sơ từ file .json đã lưu (hoặc kéo-thả vào trang)">📂 Mở hồ sơ</button>
+        <button type="button" class="btn topbar-secondary-btn" onclick="openSaveTemplateModal()">💾 Lưu mẫu</button>
+        <button type="button" class="btn topbar-secondary-btn" onclick="openLoadTemplateModal()">🗂️ Nạp mẫu</button>
+        <button type="button" class="btn btn-outline-red" onclick="duplicateOption()">📑 Nhân bản PA (+1)</button>
+        <button type="button" class="btn topbar-secondary-btn" onclick="confirmResetNew()">🆕 Tạo mới</button>
+        <div class="topbar-profile-menu" id="topbarProfileMenu">
+          <button type="button" class="btn" onclick="toggleProfileMenu(event)">⚙️ Hồ sơ ▾</button>
+          <div class="topbar-dropdown" id="topbarProfileDropdown">
+            <button type="button" onclick="closeProfileMenu(); openSaveTemplateModal()">💾 Lưu mẫu</button>
+            <button type="button" onclick="closeProfileMenu(); openLoadTemplateModal()">🗂️ Nạp mẫu</button>
+            <button type="button" onclick="closeProfileMenu(); confirmResetNew()">🆕 Tạo mới</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="printCurrentOption()">🖨️ In / Xuất PDF</button>
+      </div>
+    </header>
+
+    <!-- 2. MULTI-OPTION SWITCHER BAR (GHIM DƯỚI TOPBAR) -->
+    <div class="option-bar" id="pinnedOptionBar">
+      <div class="option-bar-left">
+        <span class="option-bar-label">📑 Danh sách phương án:</span>
+        <div class="option-tabs" id="editorOptionTabs"></div>
+      </div>
+      <div class="option-bar-actions">
+        <button type="button" class="btn btn-sm" onclick="openCompareModal()">⚖️ So sánh PA</button>
+        <button type="button" class="btn btn-sm btn-outline-red" onclick="duplicateOption()">+ Nhân bản phương án mới</button>
+      </div>
+    </div>
+
+    <!-- 3. FIXED QUICK SECTION ANCHOR NAVIGATION -->
+    <div class="section-nav-bar" id="quickSectionNav">
+      <div class="section-nav-inner">
+        <nav class="section-nav" aria-label="Chọn nhanh các mục">
+          <a class="nav-pill active" href="#sec1" data-sec="sec1">1. Dự án &amp; Nhân sự</a>
+          <a class="nav-pill" href="#sec2" data-sec="sec2">2. Đặc tính chung (1–15)</a>
+          <a class="nav-pill" href="#sec3" data-sec="sec3">3. Kích thước, QCVN &amp; Thiết bị (16–28)</a>
+          <a class="nav-pill" href="#sec4" data-sec="sec4">4. Cabin, Cửa &amp; Khung bao (29–44)</a>
+          <a class="nav-pill" href="#sec5" data-sec="sec5">5. Đặc tính khác &amp; Khung thép (45–54)</a>
+          <a class="nav-pill" href="#sec6" data-sec="sec6">6. Lưu ý QLHĐ &amp; Kinh doanh</a>
+        </nav>
+        <div class="validation-wrap">
+          <button type="button" class="val-status-btn" id="btnValidationStatus" onclick="toggleValidationPopover(event)">✓ Đạt chuẩn</button>
+          <div class="val-popover" id="validationPopover">
+            <div class="val-pop-head">
+              <span id="valPopTitle">Kiểm tra tiêu chuẩn kỹ thuật</span>
+              <button type="button" class="btn btn-sm" onclick="closeValidationPopover()">✕</button>
+            </div>
+            <div class="val-pop-list" id="validationList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- /pinned-top-stack -->
+  <main class="app-shell">
+    <!-- ==================== EDITOR VIEW ==================== -->
+    <div id="editorView">
+      <!-- Fixed Company Banner -->
+      <div class="editor-company-banner">
+        <div class="brand-lockup">
+          <img class="brand-logo-img js-brand-logo" alt="FUJIALPHA" />
+          <div class="brand-slogan">Thang máy của kiến trúc sư</div>
+        </div>
+        <div class="company-info-right">
+          <div class="co-name">CÔNG TY CỔ PHẦN THANG MÁY FUJIALPHA</div>
+          <div>Văn phòng tại Hà Nội: Tầng 3, Tòa nhà King Palace,<br />108 Nguyễn Trãi, P. Thượng Đình, Q. Thanh Xuân, Hà Nội</div>
+          <div>Email: cskh@fujialpha.com &nbsp;|&nbsp; Website: www.fujialpha.vn</div>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION 1: DỰ ÁN & NHÂN SỰ ==================== -->
+      <section class="card" id="sec1">
+        <div class="card-header" onclick="onCardHeaderClick(this, event)">
+          <h2>1. THÔNG TIN DỰ ÁN &amp; NHÂN SỰ PHỤ TRÁCH</h2>
+          <div class="card-header-right">
+            <span class="card-tag">Trang 1</span>
+            <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field col-3">
+              <label class="field-label">Công trình</label>
+              <select data-bind="projectType">
+                <option value="Nhà ở tư nhân">Nhà ở tư nhân</option>
+                <option value="Biệt thự tư nhân">Biệt thự tư nhân</option>
+                <option value="Văn phòng kinh doanh">Văn phòng kinh doanh</option>
+                <option value="Nhà cho thuê">Nhà cho thuê</option>
+              </select>
+            </div>
+            <div class="field col-3">
+              <label class="field-label">Chủ đầu tư / Khách hàng</label>
+              <input type="text" data-bind="investorName" placeholder="VD: Mr. Bình" />
+            </div>
+            <div class="field col-4">
+              <label class="field-label">Địa điểm công trình</label>
+              <div class="input-row">
+                <input type="text" data-bind="projectAddress" placeholder="Nhập địa chỉ công trình..." />
+                <button type="button" class="btn btn-outline-red btn-icon" title="Mở tìm kiếm trên Google Maps" onclick="openGoogleMaps()">↗</button>
+              </div>
+            </div>
+            <div class="field col-2">
+              <label class="field-label">Ngày lập &amp; Số PA</label>
+              <div class="input-row">
+                <input type="date" data-bind="consultDate" style="flex:1.5;" />
+                <div class="input-group" style="max-width:74px;">
+                  <span class="input-prefix">PA</span>
+                  <input type="text" data-bind="optionNumber" style="text-align:center;font-weight:800;color:var(--red);" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Thứ tự nhân sự: Cơ hội từ -> Tư vấn bởi -> Kiểm tra và xác nhận bởi -> Duyệt bởi (ẩn chức vụ ở form nhập) -->
+            <div class="field col-3">
+              <label class="field-label">Cơ hội từ (Sale)</label>
+              <select data-bind="salesPerson" id="selSalesPerson"></select>
+            </div>
+            <div class="field col-3">
+              <label class="field-label">Tư vấn bởi (Chuyên viên Thiết kế)</label>
+              <select data-bind="designerName" id="selDesignerName"></select>
+            </div>
+            <div class="field col-3">
+              <label class="field-label">Kiểm tra và xác nhận bởi</label>
+              <select data-bind="checkerName" id="selCheckerName"></select>
+            </div>
+            <div class="field col-3">
+              <label class="field-label">Duyệt bởi (Phó Tổng giám đốc TT)</label>
+              <input type="text" data-bind="approverName" />
+            </div>
+
+            <!-- Cấu hình thang máy tư vấn: chọn 1 trong 2 -->
+            <div class="field col-12">
+              <label class="field-label">Cấu hình thang máy tư vấn (chọn 1 phương thức)</label>
+              <div class="option-group">
+                <label class="option-pill">
+                  <input type="radio" name="consultBasis" value="Theo kích thước kinh doanh cung cấp hoặc khảo sát" data-bind="consultBasis" />
+                  Theo kích thước kinh doanh cung cấp hoặc khảo sát
+                </label>
+                <label class="option-pill">
+                  <input type="radio" name="consultBasis" value="Theo nhu cầu sử dụng thang của khách hàng" data-bind="consultBasis" />
+                  Theo nhu cầu sử dụng thang của khách hàng
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: ĐẶC TÍNH CHUNG THANG MÁY (6 HÀNG THẲNG CỘT) ==================== -->
+      <section class="card" id="sec2">
+        <div class="card-header" onclick="onCardHeaderClick(this, event)">
+          <h2>2. ĐẶC TÍNH CHUNG THANG MÁY (MỤC 1 – 15)</h2>
+          <div class="card-header-right">
+            <span class="card-tag">Trang 1</span>
+            <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- HÀNG 1: Mã hiệu | Loại thang | Vai trò thang -->
+            <div class="spec-band">
+              <div class="field col-4">
+                <label class="field-label">
+                  <span><span class="item-no">1</span> Mã hiệu thang máy</span>
+                  <span style="font-size:11px;color:var(--muted);font-weight:600;">Tự động sinh mã</span>
+                </label>
+                <input type="text" data-bind="elevatorCode" style="font-weight:800;color:var(--red);" />
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">2</span> Loại thang máy</span></label>
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="standardType" value="Tiêu chuẩn" data-bind="standardType" /> Tiêu chuẩn</label>
+                  <label class="option-pill"><input type="radio" name="standardType" value="Phi tiêu chuẩn" data-bind="standardType" /> Phi tiêu chuẩn</label>
+                </div>
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">3</span> Vai trò thang máy</span></label>
+                <select data-bind="elevatorRole" id="selElevatorRole"></select>
+              </div>
+            </div>
+
+            <!-- HÀNG 2: Tum thang máy | Vị trí Puly cabin | Vị trí lắp đặt -->
+            <div class="spec-band alt">
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">4</span> Tum thang máy thuộc kiểu</span></label>
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="machineRoom" value="Thang không phòng máy" data-bind="machineRoom" /> Thang không phòng máy</label>
+                  <label class="option-pill"><input type="radio" name="machineRoom" value="Thang có phòng máy" data-bind="machineRoom" /> Thang có phòng máy</label>
+                </div>
+              </div>
+              <div class="field col-4">
+                <label class="field-label">
+                  <span>Vị trí Puly cabin thang máy</span>
+                  <span style="font-size:11px;color:var(--muted);font-weight:500;">(In ở Trang 2)</span>
+                </label>
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="pulleyPosTop" value="Phía trên Cabin" data-bind="pulleyPos" /> Trên Cabin</label>
+                  <label class="option-pill"><input type="radio" name="pulleyPosTop" value="Phía dưới Cabin" data-bind="pulleyPos" /> Dưới Cabin</label>
+                  <label class="option-pill"><input type="radio" name="pulleyPosTop" value="Bố trí theo thang homelift" data-bind="pulleyPos" /> Theo Homelift</label>
+                </div>
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">5</span> Vị trí thang máy</span></label>
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="locationType" value="Trong nhà" data-bind="locationType" /> Trong nhà</label>
+                  <label class="option-pill"><input type="radio" name="locationType" value="Ngoài trời" data-bind="locationType" /> Ngoài trời</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- HÀNG 3: Số thang | Tải trọng + chọn nhanh | Tốc độ + m/ph + chọn nhanh -->
+            <div class="spec-band">
+              <div class="field col-2">
+                <label class="field-label"><span><span class="item-no">6</span> Số thang</span></label>
+                <div class="input-group">
+                  <input type="number" min="1" data-bind="quantity" />
+                  <span class="input-suffix">Thang</span>
+                </div>
+              </div>
+              <div class="field col-5">
+                <label class="field-label"><span><span class="item-no">7</span> Tải trọng định mức</span></label>
+                <div class="input-group">
+                  <select data-bind="loadKg" id="selLoadKg"></select>
+                  <span class="input-suffix">kg</span>
+                </div>
+                <div class="quick-chips">
+                  <button type="button" class="q-chip" data-qload="350" onclick="quickPickLoad(350)">350</button>
+                  <button type="button" class="q-chip" data-qload="450" onclick="quickPickLoad(450)">450</button>
+                  <button type="button" class="q-chip" data-qload="550" onclick="quickPickLoad(550)">550</button>
+                  <button type="button" class="q-chip" data-qload="630" onclick="quickPickLoad(630)">630</button>
+                  <button type="button" class="q-chip" data-qload="750" onclick="quickPickLoad(750)">750</button>
+                </div>
+              </div>
+              <div class="field col-5">
+                <label class="field-label"><span><span class="item-no">8</span> Tốc độ (m/s &amp; tự quy đổi m/ph)</span></label>
+                <div class="input-row">
+                  <div class="input-group">
+                    <select data-bind="speed" id="selSpeed"></select>
+                    <span class="input-suffix">m/s</span>
+                  </div>
+                  <div class="input-group" style="max-width:135px;">
+                    <input type="text" id="speedMpmDisplay" readonly style="text-align:center;font-weight:700;background:#F9FAFB;" />
+                    <span class="input-suffix">m/ph</span>
+                  </div>
+                </div>
+                <div class="quick-chips">
+                  <button type="button" class="q-chip" data-qspeed="0.3" onclick="quickPickSpeed('0.3')">0.3</button>
+                  <button type="button" class="q-chip" data-qspeed="0.5" onclick="quickPickSpeed('0.5')">0.5</button>
+                  <button type="button" class="q-chip" data-qspeed="1.0" onclick="quickPickSpeed('1.0')">1.0</button>
+                  <button type="button" class="q-chip" data-qspeed="1.5" onclick="quickPickSpeed('1.5')">1.5</button>
+                  <button type="button" class="q-chip" data-qspeed="1.75" onclick="quickPickSpeed('1.75')">1.75</button>
+                  <button type="button" class="q-chip" data-qspeed="2.00" onclick="quickPickSpeed('2.00')">2.00</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- HÀNG 4: Vị trí đối trọng | Kết cấu hố thang | Dầm đặt giá máy -->
+            <div class="spec-band alt">
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">9</span> Vị trí đối trọng</span></label>
+                <select data-bind="cwtPosition">
+                  <option value="Phía sau Cabin">Phía sau Cabin</option>
+                  <option value="Phía bên Trái Cabin">Phía bên Trái Cabin</option>
+                  <option value="Phía bên Phải Cabin">Phía bên Phải Cabin</option>
+                </select>
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">10</span> Kết cấu hố thang</span></label>
+                <select data-bind="shaftStructure" id="selShaftStructure"></select>
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">11</span> Dầm đặt giá máy</span></label>
+                <select data-bind="machineBeamType">
+                  <option value="Trên dầm Bê tông cốt thép">Trên dầm Bê tông cốt thép</option>
+                  <option value="Động cơ đặt trên Rail">Động cơ đặt trên Rail</option>
+                  <option value="Trên dầm khung thép">Trên dầm khung thép</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- HÀNG 5: Móc treo | Tỉ số truyền -->
+            <div class="spec-band">
+              <div class="field col-6">
+                <label class="field-label"><span><span class="item-no">12</span> Móc treo</span></label>
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="liftingHook" value="Chủ đầu tư cung cấp và thực hiện" data-bind="liftingHook" /> Chủ đầu tư cung cấp và thực hiện</label>
+                  <label class="option-pill"><input type="radio" name="liftingHook" value="Nhà thầu thang máy cung cấp và thực hiện" data-bind="liftingHook" /> Nhà thầu thang máy cung cấp và thực hiện</label>
+                </div>
+              </div>
+              <div class="field col-6">
+                <label class="field-label"><span><span class="item-no">13</span> Tỉ số truyền</span></label>
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="tractionRatio" value="1:1" data-bind="tractionRatio" /> 1:1</label>
+                  <label class="option-pill"><input type="radio" name="tractionRatio" value="2:1" data-bind="tractionRatio" /> 2:1</label>
+                  <label class="option-pill"><input type="radio" name="tractionRatio" value="4:1" data-bind="tractionRatio" /> 4:1</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- HÀNG 6: Số tầng / Điểm dừng / Cửa tầng + Ký hiệu | Chiều cao tầng TB & Hành trình -->
+            <div class="spec-band alt">
+              <div class="field col-6">
+                <label class="field-label"><span><span class="item-no">14</span> Số tầng / Điểm dừng / Cửa tầng &amp; Ký hiệu tầng</span></label>
+                <div class="input-row">
+                  <div class="input-group" style="max-width:85px;"><span class="input-prefix">F</span><input type="number" min="2" max="40" data-bind="floors" /></div>
+                  <div class="input-group" style="max-width:85px;"><span class="input-prefix">S</span><input type="number" min="2" max="40" data-bind="stops" /></div>
+                  <div class="input-group" style="max-width:85px;"><span class="input-prefix">D</span><input type="number" min="2" max="40" data-bind="doors" /></div>
+                  <div class="input-group"><span class="input-prefix">Ký hiệu</span><input type="text" data-bind="floorLabels" placeholder="1,2,3,4,5" /></div>
+                </div>
+              </div>
+              <div class="field col-6">
+                <label class="field-label"><span><span class="item-no">15</span> Chiều cao tầng trung bình (≤ 3400mm) &amp; Hành trình</span></label>
+                <div class="input-row">
+                  <div class="input-group">
+                    <span class="input-prefix">Cao TB</span>
+                    <input type="number" data-bind="avgFloorHeight" />
+                    <span class="input-suffix">mm/tầng</span>
+                  </div>
+                  <div class="input-group">
+                    <span class="input-prefix">Hành trình</span>
+                    <input type="number" data-bind="travelHeight" readonly style="background:#F9FAFB;font-weight:800;color:var(--red);" />
+                    <span class="input-suffix">mm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: THÔNG SỐ KÍCH THƯỚC & THIẾT BỊ CHÍNH ==================== -->
+      <section class="card" id="sec3">
+        <div class="card-header" onclick="onCardHeaderClick(this, event)">
+          <h2>3. THÔNG SỐ KÍCH THƯỚC HỐ THANG, ĐỐI CHIẾU QCVN 02:2019 &amp; THIẾT BỊ CHÍNH</h2>
+          <div class="card-header-right">
+            <span class="card-tag">Trang 1</span>
+            <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Mục 16: Hố thang chờ thô -->
+            <div class="field col-4" id="boxShaftRaw">
+              <label class="field-label">
+                <span><span class="item-no">16</span> <span id="lblShaftRaw">Kích thước hố thang chờ thô (W × D)</span></span>
+              </label>
+              <div class="input-row">
+                <div class="input-group"><span class="input-prefix">W</span><input type="number" data-bind="shaftW" /></div>
+                <div class="input-group"><span class="input-prefix">D</span><input type="number" data-bind="shaftD" /><span class="input-suffix">mm</span></div>
+              </div>
+            </div>
+
+            <!-- Hộp ghi chú khi là Hố bê tông (lấp kín 8 cột bên phải, không để trống) -->
+            <div class="col-8 inline-notice-col" id="boxConcreteNotice">
+              <div class="hint-box" id="concreteShaftHint"></div>
+            </div>
+
+            <!-- Mục 17 & 18: Chỉ hiện khi là Khung thép / Khung nhôm -->
+            <div class="field col-4" id="boxSteelOuter" style="display:none;">
+              <label class="field-label"><span><span class="item-no">17</span> Kích thước phủ bì khung thép (W × D)</span></label>
+              <div class="input-row">
+                <div class="input-group"><span class="input-prefix">W</span><input type="number" data-bind="steelOuterW" /></div>
+                <div class="input-group"><span class="input-prefix">D</span><input type="number" data-bind="steelOuterD" /><span class="input-suffix">mm</span></div>
+              </div>
+            </div>
+
+            <div class="field col-4" id="boxSteelInner" style="display:none;">
+              <label class="field-label"><span><span class="item-no">18</span> Kích thước lọt lòng khung thép (W × D)</span></label>
+              <div class="input-row">
+                <div class="input-group"><span class="input-prefix">W</span><input type="number" data-bind="steelInnerW" /></div>
+                <div class="input-group"><span class="input-prefix">D</span><input type="number" data-bind="steelInnerD" /><span class="input-suffix">mm</span></div>
+              </div>
+            </div>
+
+            <!-- Mục 19: Kích thước Cabin + Lưu ý công thức & Diện tích tải trọng (ngay bên phải) -->
+            <div class="field col-6">
+              <label class="field-label">
+                <span><span class="item-no">19</span> Kích thước Cabin (W × D × C)</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <label style="font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                    <input type="checkbox" data-bind="autoCalcCabin" style="accent-color:var(--red);" /> Tự tính theo hố
+                  </label>
+                  <button type="button" class="btn btn-sm btn-outline-red" onclick="applyCabinFormula()">📐 Áp công thức</button>
+                </span>
+              </label>
+              <div class="input-row">
+                <div class="input-group"><span class="input-prefix">W</span><input type="number" data-bind="cabinW" /></div>
+                <div class="input-group"><span class="input-prefix">D</span><input type="number" data-bind="cabinD" /></div>
+                <div class="input-group"><span class="input-prefix">C</span><input type="number" data-bind="cabinH" /><span class="input-suffix">mm</span></div>
+              </div>
+            </div>
+            <div class="col-6 inline-notice-col">
+              <div class="hint-box" id="cabinCombinedHint"></div>
+            </div>
+
+            <!-- Mục 20 (Cửa Cabin) + Lưu ý an toàn cửa CO (ngay bên phải) -->
+            <div class="field col-5">
+              <label class="field-label"><span><span class="item-no">20</span> Kích thước Cửa cabin (W × C)</span></label>
+              <div class="input-row">
+                <div class="input-group">
+                  <span class="input-prefix">W</span>
+                  <select data-bind="doorW" id="selDoorW"></select>
+                </div>
+                <div class="input-group">
+                  <span class="input-prefix">C</span>
+                  <input type="number" data-bind="doorH" />
+                  <span class="input-suffix">mm</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-7 inline-notice-col">
+              <div id="doorCoHint" class="hint-box"></div>
+            </div>
+
+            <!-- KHỐI OH + DẦM MÁY/PHÒNG MÁY + HỐ PÍT (cùng 1 khu vực bên trái) & HỘP QCVN 02:2019 (ngay bên phải) -->
+            <div class="field col-5">
+              <div class="oh-stack-box">
+                <div class="field">
+                  <label class="field-label"><span><span class="item-no">21</span> Chiều cao OH (tới trần giếng / sàn PM)</span></label>
+                  <div class="input-group">
+                    <span class="input-prefix">OH =</span>
+                    <input type="number" data-bind="ohHeight" />
+                    <span class="input-suffix">mm</span>
+                  </div>
+                </div>
+
+                <!-- Dầm đặt máy (MRL) hoặc Cao độ phòng máy (MR) ngay dưới OH -->
+                <div class="field" id="boxBeamHeight">
+                  <label class="field-label"><span>Cao độ mặt dưới dầm đặt máy &amp; Phương án dầm (MRL)</span></label>
+                  <div class="input-row">
+                    <div class="input-group" style="max-width:165px;">
+                      <span class="input-prefix">Dầm =</span>
+                      <input type="number" data-bind="beamHeight" />
+                      <span class="input-suffix">mm</span>
+                    </div>
+                    <div class="option-group">
+                      <label class="option-pill"><input type="radio" name="beamLayout" value="Đặt lệch" data-bind="beamLayout" /> Đặt lệch</label>
+                      <label class="option-pill"><input type="radio" name="beamLayout" value="Vắt ngang" data-bind="beamLayout" /> Vắt ngang</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field" id="boxRoomHeight" style="display:none;">
+                  <label class="field-label"><span>Cao độ phòng máy (MR — chuẩn ≥ 2000mm)</span></label>
+                  <div class="input-group">
+                    <span class="input-prefix">Phòng máy =</span>
+                    <input type="number" data-bind="roomHeight" />
+                    <span class="input-suffix">mm</span>
+                  </div>
+                </div>
+
+                <!-- Độ sâu Hố Pít nằm cùng khu vực với OH -->
+                <div class="field" style="border-top:1px dashed var(--border-strong);padding-top:9px;">
+                  <label class="field-label"><span><span class="item-no">22</span> Độ sâu Hố Pít (hoàn thiện)</span></label>
+                  <div class="input-group">
+                    <span class="input-prefix">PIT =</span>
+                    <input type="number" data-bind="pitDepth" />
+                    <span class="input-suffix">mm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field col-7 qcvn-cad-stack">
+              <div id="qcvnBox" class="hint-box"></div>
+              <div class="cad-plan-box" id="cadPlanBox">
+                <div class="cad-plan-head">
+                  <div class="cad-plan-tools">
+                    <div class="cad-tab-group">
+                      <button type="button" class="cad-tab-btn active" id="btnCadPlan" onclick="setCadMode('plan')">📐 Mặt bằng</button>
+                      <button type="button" class="cad-tab-btn" id="btnCadElev" onclick="setCadMode('elevation')">📏 Mặt cắt đứng</button>
+                    </div>
+                    <span id="cadPlanMeta" class="cad-plan-meta"></span>
+                  </div>
+                  <div class="cad-plan-tools">
+                    <button type="button" class="cad-tool-btn" id="btnCadTheme" onclick="toggleCadTheme()">🌙 Nền tối AutoCAD</button>
+                    <button type="button" class="cad-tool-btn" onclick="openCadZoomModal()">⛶ Phóng to</button>
+                  </div>
+                </div>
+                <div class="cad-plan-stage" id="cadPlanStage"></div>
+              </div>
+            </div>
+
+            <!-- HÀNG NHẬP CAO ĐỘ CÁC TẦNG NẰM NGAY DƯỚI HỐ PÍT (liên kết 2 chiều với Chiều cao tầng TB, không có ô OH) -->
+            <div class="field col-12">
+              <div class="floor-strip-box">
+                <div class="floor-strip-header">
+                  <label class="field-label" style="margin:0;">
+                    <span>📐 Cao độ các tầng (mm) — tự chia đều từ Chiều cao tầng TB hoặc nhập riêng từng tầng để tính ngược TB</span>
+                  </label>
+                  <button type="button" class="btn btn-sm" onclick="applyAvgToAllFloors()">↻ Chia đều theo Cao TB</button>
+                </div>
+                <div class="floor-inputs-row" id="floorHeightsRow"></div>
+                <div class="floor-summary-line">
+                  <b>Hiển thị trên bản in (trước mục Động cơ):</b> <span id="floorSummaryPreview" style="color:var(--red);font-weight:700;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- THIẾT BỊ CHÍNH: 2 CỘT CÂN ĐỐI (Trái: Động cơ, Biến tần, Cáp tải | Phải: Xích bù tải, Rail cabin, Rail đối trọng) -->
+            <div class="sub-divider">
+              <span>Động cơ, Tủ điều khiển - Biến tần, Cáp tải, Xích bù tải &amp; Rail dẫn hướng</span>
+ <button type="button" class="btn btn-sm btn-outline-red" onclick="applyCatalogSuggestion(true)">⚡ Gợi ý Động cơ &amp; Rail theo tải &amp; tốc độ</button>
+            </div>
+
+            <div class="col-6" style="display:flex;flex-direction:column;gap:12px;">
+              <!-- Động cơ -->
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">23</span> Loại Động Cơ - Mã Hiệu - Công suất</span></label>
+                <div class="motor-card">
+                  <div class="motor-thumb" id="motorThumb"></div>
+                  <div class="form-grid" style="flex:1;gap:8px;">
+                    <div class="field col-4">
+                      <select data-bind="motorBrand" id="selMotorBrand">
+                        <option value="FUJI-JAPAN (FEGL)">FUJI-JAPAN (FEGL)</option>
+                        <option value="FUJI-TOYAMA">FUJI-TOYAMA</option>
+                        <option value="FUJI-THAILAN">FUJI-THAILAN</option>
+                        <option value="FUJI-KOREA">FUJI-KOREA</option>
+                        <option value="NIDEC">NIDEC</option>
+                      </select>
+                    </div>
+ <div class="field col-5">
+                      <input type="text" data-bind="motorModel" id="inpMotorModel" list="motorModelList" placeholder="Mã hiệu động cơ (VD: WJC-450-100)" style="font-weight:700;" />
+                      <datalist id="motorModelList"></datalist>
+                    </div>
+                    <div class="field col-3">
+                      <div class="input-group">
+                        <input type="number" step="0.1" data-bind="motorPower" />
+                        <span class="input-suffix">kW</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div id="motorCatalogHint" style="font-size:11px;margin-top:4px;color:var(--muted);"></div>
+              </div>
+
+              <!-- Tủ điều khiển -->
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">24</span> Tủ điều khiển - Công suất biến tần</span></label>
+                <div class="input-row">
+                  <input type="text" data-bind="controllerType" placeholder="Đồng bộ với Động cơ" style="flex:1;" />
+                  <div class="input-group" style="max-width:165px;">
+                    <span class="input-prefix">Biến tần</span>
+                    <input type="number" step="0.1" data-bind="inverterPower" />
+                    <span class="input-suffix">kW</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cáp tải -->
+              <div class="field">
+                <label class="field-label">
+                  <span><span class="item-no">25</span> Cáp tải (Số sợi × Ø) &amp; Tổng số mét cáp</span>
+                  <button type="button" class="btn btn-sm" onclick="recalcRopeLength(true)">↻ Tính cáp (tròn 50m)</button>
+                </label>
+                <div class="input-row">
+                  <div class="input-group" style="max-width:112px;">
+                    <input type="number" min="1" data-bind="ropeStrands" />
+                    <span class="input-suffix">sợi</span>
+                  </div>
+                  <div class="input-group" style="max-width:112px;">
+                    <span class="input-prefix">Ø</span>
+                    <input type="number" step="0.5" data-bind="ropeDiameter" />
+                    <span class="input-suffix">mm</span>
+                  </div>
+                  <div class="input-group">
+                    <span class="input-prefix">Tổng</span>
+                    <input type="number" data-bind="ropeLength" />
+                    <span class="input-suffix">mét</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6" style="display:flex;flex-direction:column;gap:12px;">
+              <!-- Xích bù tải -->
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">26</span> Xích bù tải</span></label>
+                <div class="input-row">
+                  <select data-bind="compChainUse" style="flex:1;">
+                    <option value="Không sử dụng">Không sử dụng</option>
+                    <option value="Có sử dụng">Có sử dụng</option>
+                  </select>
+                  <input type="text" data-bind="compChainType" id="inpChainType" placeholder="Loại xích" style="width:120px;" />
+                  <div class="input-group" style="max-width:115px;">
+                    <input type="number" data-bind="compChainLength" id="inpChainLen" placeholder="0" />
+                    <span class="input-suffix">mét</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rail cabin -->
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">27</span> Rail dẫn hướng cabin</span></label>
+                <div class="input-row">
+                  <input type="text" data-bind="railCabinType" placeholder="T78" style="flex:1;" />
+                  <div class="input-group" style="max-width:120px;"><span class="input-prefix">SL</span><input type="number" min="1" data-bind="railCabinQty" /></div>
+                </div>
+              </div>
+
+              <!-- Rail đối trọng -->
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">28</span> Rail dẫn hướng đối trọng</span></label>
+                <div class="input-row">
+                  <input type="text" data-bind="railCwtType" placeholder="T78" style="flex:1;" />
+                  <div class="input-group" style="max-width:120px;"><span class="input-prefix">SL</span><input type="number" min="1" data-bind="railCwtQty" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 4: ĐẶC TÍNH CABIN - CỬA - KHUNG BAO ==================== -->
+      <section class="card" id="sec4">
+        <div class="card-header" onclick="onCardHeaderClick(this, event)">
+          <h2>4. ĐẶC TÍNH CABIN - CỬA THANG MÁY - KHUNG BAO [PHẦN TRÁCH NHIỆM KINH DOANH XÁC NHẬN]</h2>
+          <div class="card-header-right">
+            <span class="card-tag">Trang 2</span>
+            <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Mục 28, 29, 30, 31 xếp hàng bên trái | Xem trước Model Carbin lớn bên phải -->
+            <div class="col-7" style="display:flex;flex-direction:column;gap:11px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">29</span> Model Carbin (48 mẫu tỷ lệ 9:16 hoặc Kinh doanh chỉ định)</span></label>
+                <div class="input-row">
+                  <div class="option-group">
+                    <label class="option-pill"><input type="radio" name="cabinModelMode" value="Chọn theo mẫu" data-bind="cabinModelMode" /> Chọn theo mẫu</label>
+                    <label class="option-pill"><input type="radio" name="cabinModelMode" value="Do Kinh doanh chỉ định" data-bind="cabinModelMode" /> Do Kinh doanh chỉ định</label>
+                  </div>
+                  <button type="button" class="btn btn-primary" id="btnPickCabinModel" onclick="openCabinModal()">🖼️ Chọn 48 mẫu Carbin</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">30</span> Vách trước Carbin</span></label>
+                <div class="input-row">
+                  <select data-bind="wallFrontMode" style="flex:1.2;">
+                    <option value="Đồng bộ theo model cabin">Đồng bộ theo model cabin</option>
+                    <option value="Do kinh doanh chỉ định">Do kinh doanh chỉ định</option>
+                  </select>
+                  <select data-bind="wallFrontMat" id="selWallFrontMat" style="flex:1;">
+                    <option value="Inox">Inox</option>
+                    <option value="Inox xen kính">Inox xen kính</option>
+                    <option value="Laminate">Laminate</option>
+                    <option value="Gỗ">Gỗ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">31</span> Hai vách bên Carbin</span></label>
+                <div class="input-row">
+                  <select data-bind="wallSideMode" style="flex:1.2;">
+                    <option value="Đồng bộ theo model cabin">Đồng bộ theo model cabin</option>
+                    <option value="Do kinh doanh chỉ định">Do kinh doanh chỉ định</option>
+                  </select>
+                  <select data-bind="wallSideMat" id="selWallSideMat" style="flex:1;">
+                    <option value="Inox">Inox</option>
+                    <option value="Inox xen kính">Inox xen kính</option>
+                    <option value="Laminate">Laminate</option>
+                    <option value="Gỗ">Gỗ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">32</span> Vách sau Carbin</span></label>
+                <div class="input-row">
+                  <select data-bind="wallBackMode" style="flex:1.2;">
+                    <option value="Đồng bộ theo model cabin">Đồng bộ theo model cabin</option>
+                    <option value="Do kinh doanh chỉ định">Do kinh doanh chỉ định</option>
+                  </select>
+                  <select data-bind="wallBackMat" id="selWallBackMat" style="flex:1;">
+                    <option value="Inox">Inox</option>
+                    <option value="Inox xen kính">Inox xen kính</option>
+                    <option value="Laminate">Laminate</option>
+                    <option value="Gỗ">Gỗ</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cột phải hiển thị khung chọn Model Carbin cân đối -->
+            <div class="col-5">
+              <div class="cabin-hero-card" id="cabinHeroCard">
+                <div class="cabin-hero-thumb" id="selectedCabinThumb" title="Ấn giữ để phóng to"></div>
+                <div style="text-align:center;">
+                  <div style="font-size:11.5px;color:var(--muted);">Model Carbin đang chọn</div>
+                  <div style="font-size:15px;font-weight:800;color:var(--red);" id="selectedCabinName">FJA-C03-TC</div>
+                  <div class="zoom-tip">💡 Ấn giữ vào ảnh để phóng to xem chi tiết</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mục 32 & 33: Sàn & Trần giả đồng bộ tỷ lệ 4:3 và kích thước 50% -->
+            <div class="field col-6">
+              <label class="field-label">
+                <span><span class="item-no">33</span> Sàn cabin (6 mẫu tỷ lệ 4:3)</span>
+                <span class="zoom-tip">Ấn giữ ảnh để phóng to</span>
+              </label>
+              <div class="option-group">
+                <label class="option-pill"><input type="radio" name="cabinFloorMode" value="Fuji cung cấp theo model chỉ định" data-bind="cabinFloorMode" /> Fuji cung cấp theo model</label>
+                <label class="option-pill"><input type="radio" name="cabinFloorMode" value="Sàn đá do chủ đầu tư cung cấp thực hiện" data-bind="cabinFloorMode" /> Sàn đá CĐT thực hiện</label>
+              </div>
+              <div class="visual-grid floor-grid" id="floorGallery"></div>
+            </div>
+
+            <div class="field col-6">
+              <label class="field-label">
+                <span><span class="item-no">34</span> Trần cabin / Trần giả (8 mẫu tỷ lệ 4:3)</span>
+                <span class="zoom-tip">Ấn giữ ảnh để phóng to</span>
+              </label>
+              <div class="option-group">
+                <label class="option-pill"><input type="radio" name="cabinCeilingMode" value="Fuji cung cấp theo model chỉ định" data-bind="cabinCeilingMode" /> Fuji theo model</label>
+                <label class="option-pill"><input type="radio" name="cabinCeilingMode" value="Đồng bộ theo model cabin" data-bind="cabinCeilingMode" /> Đồng bộ model</label>
+                <label class="option-pill"><input type="radio" name="cabinCeilingMode" value="Trần giả Custom theo yêu cầu khách hàng" data-bind="cabinCeilingMode" /> Trần Custom</label>
+              </div>
+              <div class="visual-grid ceiling-grid" id="ceilingGallery"></div>
+            </div>
+
+            <!-- Mục 34: Tay vịn (8 mẫu thu gọn trên 1 hàng) -->
+            <div class="field col-12">
+              <label class="field-label">
+                <span><span class="item-no">35</span> Tay vịn Carbin</span>
+                <span class="zoom-tip">8 mẫu hiển thị 1 hàng — ấn giữ ảnh để phóng to</span>
+              </label>
+              <div class="input-row">
+                <div class="option-group">
+                  <label class="option-pill"><input type="radio" name="handrailMode" value="Theo model cabin" data-bind="handrailMode" /> Theo model cabin</label>
+                  <label class="option-pill"><input type="radio" name="handrailMode" value="Tùy chọn mẫu" data-bind="handrailMode" /> Tùy chọn mẫu</label>
+                </div>
+                <div id="handrailQtyBox" class="input-group" style="max-width:165px;">
+                  <span class="input-prefix">Số lượng</span>
+                  <input type="number" min="1" max="4" data-bind="handrailQty" />
+                  <span class="input-suffix">cái</span>
+                </div>
+              </div>
+              <div class="visual-grid handrail-grid" id="handrailGallery"></div>
+            </div>
+
+            <div class="sub-divider">Cửa thang máy, Khung bao cửa, Tiêu chuẩn Phòng cháy &amp; Đối trọng - Giảm chấn</div>
+
+            <!-- Mục 35, 36, 37: Cửa -->
+            <div class="field col-4">
+              <label class="field-label"><span><span class="item-no">36</span> Cửa Carbin</span></label>
+              <div class="option-group" style="margin-bottom:3px;">
+                <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox" data-bind="doorCabinMat" /> Inox</label>
+                <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox xen kính" data-bind="doorCabinMat" /> Inox xen kính</label>
+              </div>
+              <select data-bind="doorCabinType" class="door-type-select"></select>
+            </div>
+
+            <div class="field col-4">
+              <label class="field-label"><span><span class="item-no">37</span> Cửa Tầng chính</span></label>
+              <div class="option-group" style="margin-bottom:3px;">
+                <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox" data-bind="doorMainMat" /> Inox</label>
+                <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox xen kính" data-bind="doorMainMat" /> Inox xen kính</label>
+              </div>
+              <select data-bind="doorMainType" class="door-type-select"></select>
+            </div>
+
+            <div class="field col-4">
+              <label class="field-label"><span><span class="item-no">38</span> Cửa Tầng khác</span></label>
+              <div class="option-group" style="margin-bottom:3px;">
+                <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox" data-bind="doorOtherMat" /> Inox</label>
+                <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox xen kính" data-bind="doorOtherMat" /> Inox xen kính</label>
+              </div>
+              <select data-bind="doorOtherType" class="door-type-select"></select>
+            </div>
+
+            <!-- Mục 38, 39, 40: Khung bao + Hiển thị ngang & Phòng cháy -->
+            <div class="field col-4">
+              <label class="field-label"><span><span class="item-no">39</span> Khung bao &amp; Hiển thị ngang tầng chính</span></label>
+              <select data-bind="jambMain">
+                <option value="Bản hẹp">Bản hẹp</option>
+                <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
+                <option value="Bản rộng">Bản rộng</option>
+              </select>
+              <div class="input-row" style="margin-top:4px;">
+                <span style="font-size:12px;font-weight:700;color:var(--slate);">Hiển thị ngang tầng chính:</span>
+                <label class="option-pill"><input type="radio" name="horzDispMain" value="Có" data-bind="horzDispMain" /> Có</label>
+                <label class="option-pill"><input type="radio" name="horzDispMain" value="Không" data-bind="horzDispMain" /> Không</label>
+              </div>
+            </div>
+
+            <div class="field col-4">
+              <label class="field-label"><span><span class="item-no">40</span> Khung bao &amp; Hiển thị ngang tầng khác</span></label>
+              <select data-bind="jambOther">
+                <option value="Bản hẹp">Bản hẹp</option>
+                <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
+                <option value="Bản rộng">Bản rộng</option>
+              </select>
+              <div class="input-row" style="margin-top:4px;">
+                <span style="font-size:12px;font-weight:700;color:var(--slate);">Hiển thị ngang tầng khác:</span>
+                <label class="option-pill"><input type="radio" name="horzDispOther" value="Có" data-bind="horzDispOther" /> Có</label>
+                <label class="option-pill"><input type="radio" name="horzDispOther" value="Không" data-bind="horzDispOther" /> Không</label>
+              </div>
+            </div>
+
+            <div class="field col-4">
+              <label class="field-label"><span><span class="item-no">41</span> Tiêu chuẩn Phòng cháy</span></label>
+              <select data-bind="fireStandard" id="selFireStandard">
+                <option value="Cửa thường">Cửa thường</option>
+                <option value="E30">E30</option>
+                <option value="E60">E60</option>
+                <option value="E120">E120</option>
+                <option value="EI30">EI30</option>
+                <option value="EI45">EI45</option>
+                <option value="EI60">EI60</option>
+                <option value="EI120">EI120</option>
+              </select>
+              <div id="fireStdHint" class="hint-box" style="margin-top:4px;"></div>
+            </div>
+
+            <!-- Mục 41, 42, 43: Đối trọng (hỗ trợ tích chọn cả 2 loại bo) & Giảm chấn -->
+            <div class="field col-6">
+              <label class="field-label"><span><span class="item-no">42</span> Đối trọng &amp; Vật liệu bo đối trọng (có thể chọn kết hợp cả 2)</span></label>
+              <div class="input-row" style="flex-wrap:wrap;">
+                <select data-bind="cwtType" style="max-width:140px;">
+                  <option value="Tiêu chuẩn">Tiêu chuẩn</option>
+                  <option value="Phi tiêu chuẩn">Phi tiêu chuẩn</option>
+                </select>
+                <label class="option-pill"><input type="checkbox" data-bind="cwtMatConcrete" /> Bo bê tông bọc thép</label>
+                <label class="option-pill"><input type="checkbox" data-bind="cwtMatSteel" /> Bo thép</label>
+              </div>
+              <input type="text" data-bind="cwtWeightNote" placeholder="VD: Nhà máy xác định theo tải trọng thang / Khối lượng: 100% bo thép" style="margin-top:4px;" />
+            </div>
+
+            <div class="field col-3">
+              <label class="field-label"><span><span class="item-no">43</span> Giảm chấn cabin</span></label>
+              <div class="input-row">
+                <select data-bind="bufferCabin" style="flex:1;">
+                  <option value="Cao su">Cao su</option>
+                  <option value="Thủy lực">Thủy lực</option>
+                </select>
+                <div class="input-group" style="max-width:92px;"><span class="input-prefix">SL</span><input type="number" min="1" data-bind="bufferCabinQty" /></div>
+              </div>
+            </div>
+
+            <div class="field col-3">
+              <label class="field-label"><span><span class="item-no">44</span> Giảm chấn đối trọng</span></label>
+              <div class="input-row">
+                <select data-bind="bufferCwt" style="flex:1;">
+                  <option value="Cao su">Cao su</option>
+                  <option value="Thủy lực">Thủy lực</option>
+                </select>
+                <div class="input-group" style="max-width:92px;"><span class="input-prefix">SL</span><input type="number" min="1" data-bind="bufferCwtQty" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 5: ĐẶC TÍNH KHÁC & KHUNG THÉP ==================== -->
+      <section class="card" id="sec5">
+        <div class="card-header" onclick="onCardHeaderClick(this, event)">
+          <h2>5. ĐẶC TÍNH KHÁC [TRÁCH NHIỆM KỸ THUẬT XÁC NHẬN] &amp; ĐẶC TÍNH KHUNG THÉP</h2>
+          <div class="card-header-right">
+            <span class="card-tag">Trang 2</span>
+            <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field col-6">
+              <label class="field-label"><span><span class="item-no">45</span> Vị trí phanh thang máy (Thắng cơ)</span></label>
+              <div class="option-group">
+                <label class="option-pill"><input type="radio" name="safetyGearPos" value="Phía trên Cabin" data-bind="safetyGearPos" /> Phía trên Cabin</label>
+                <label class="option-pill"><input type="radio" name="safetyGearPos" value="Phía dưới Cabin" data-bind="safetyGearPos" /> Phía dưới Cabin</label>
+                <label class="option-pill"><input type="radio" name="safetyGearPos" value="Bố trí theo thang homelift" data-bind="safetyGearPos" /> Bố trí theo thang homelift</label>
+              </div>
+            </div>
+
+            <div class="field col-6">
+              <label class="field-label"><span><span class="item-no">46</span> Vị trí Puly cabin thang máy (đồng bộ với Mục 2)</span></label>
+              <div class="option-group">
+                <label class="option-pill"><input type="radio" name="pulleyPosBottom" value="Phía trên Cabin" data-bind="pulleyPos" /> Phía trên Cabin</label>
+                <label class="option-pill"><input type="radio" name="pulleyPosBottom" value="Phía dưới Cabin" data-bind="pulleyPos" /> Phía dưới Cabin</label>
+                <label class="option-pill"><input type="radio" name="pulleyPosBottom" value="Bố trí theo thang homelift" data-bind="pulleyPos" /> Bố trí theo thang homelift</label>
+              </div>
+            </div>
+
+            <div class="field col-6">
+              <label class="field-label"><span><span class="item-no">47</span> Cửa thoát hiểm &amp; Lan can an toàn nóc cabin</span></label>
+              <div class="input-row">
+                <div class="input-group">
+                  <span class="input-prefix">Cửa thoát hiểm</span>
+                  <select data-bind="escapeHatch">
+                    <option value="Không sử dụng">Không sử dụng</option>
+                    <option value="Có sử dụng">Có sử dụng</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <span class="input-prefix">Lan can nóc</span>
+                  <select data-bind="roofBalustrade">
+                    <option value="Không sử dụng">Không sử dụng</option>
+                    <option value="Có sử dụng">Có sử dụng</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field col-6">
+              <label class="field-label"><span><span class="item-no">48</span> Cửa Cabin so với Cabin thang máy</span></label>
+              <div class="option-group">
+                <label class="option-pill"><input type="radio" name="doorAlignment" value="Cửa cân tim so với cabin" data-bind="doorAlignment" /> Cửa cân tim so với cabin</label>
+                <label class="option-pill"><input type="radio" name="doorAlignment" value="Cửa lệch tim so với cabin" data-bind="doorAlignment" /> Cửa lệch tim so với cabin</label>
+              </div>
+            </div>
+
+            <div class="sub-divider">Đặc tính khung thép (Chỉ hiển thị trên form &amp; bản in khi chọn kết cấu Khung thép / Khung nhôm)</div>
+
+            <div class="col-12" id="steelHiddenNotice">
+              <div class="hint-box">ℹ️ Đang chọn kết cấu <b>Hố bê tông</b> — Phần <i>Đặc tính khung thép</i> tự động ẩn trên giao diện nhập và bản xem trước / in A4.</div>
+            </div>
+
+            <div class="col-12 form-grid" id="steelFrameFields" style="display:none;">
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">49</span> Đơn vị cung cấp khung thép</span></label>
+                <select data-bind="steelSupplier">
+                  <option value="Nhà thầu thang máy">Nhà thầu thang máy</option>
+                  <option value="Khách hàng">Khách hàng</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">50</span> Màu sơn khung thép</span></label>
+                <input type="text" data-bind="steelPaintColor" />
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">51</span> Màu sơn khung Cabin</span></label>
+                <input type="text" data-bind="cabinFrameColor" />
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">52</span> Màu kính giếng thang máy</span></label>
+                <input type="text" data-bind="shaftGlassColor" />
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">53</span> Tấm ốp bao che ngoài vách cabin</span></label>
+                <div class="input-row">
+                  <select data-bind="cabinCladdingUse" style="flex:1;">
+                    <option value="Có sử dụng">Có sử dụng</option>
+                    <option value="Không sử dụng">Không sử dụng</option>
+                  </select>
+                  <select data-bind="cabinCladdingMat" style="flex:1;">
+                    <option value="Inox">Inox</option>
+                    <option value="Thép sơn tĩnh điện">Thép sơn tĩnh điện</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field col-4">
+                <label class="field-label"><span><span class="item-no">54</span> Tấm ốp bao che ngoài đối trọng</span></label>
+                <div class="input-row">
+                  <select data-bind="cwtCladdingUse" style="flex:1;">
+                    <option value="Có sử dụng">Có sử dụng</option>
+                    <option value="Không sử dụng">Không sử dụng</option>
+                  </select>
+                  <select data-bind="cwtCladdingMat" style="flex:1;">
+                    <option value="Inox">Inox</option>
+                    <option value="Thép sơn tĩnh điện">Thép sơn tĩnh điện</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 6: LƯU Ý PHÒNG QLHĐ & KINH DOANH ==================== -->
+      <section class="card" id="sec6">
+        <div class="card-header" onclick="onCardHeaderClick(this, event)">
+          <h2>6. PHẦN NỘI DUNG LƯU Ý VỀ THANG MÁY [PHÒNG QLHĐ &amp; KINH DOANH ĐỌC KỸ]</h2>
+          <div class="card-header-right">
+            <button type="button" class="btn btn-sm btn-outline-red" onclick="event.stopPropagation(); addNoteItem()">+ Thêm lưu ý</button>
+            <span class="card-tag">Trang 2</span>
+            <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="notes-list" id="notesEditorContainer"></div>
+          <div class="notes-footer-bar">
+            <button type="button" class="btn btn-sm btn-outline-red" onclick="addNoteItem()">+ Thêm lưu ý mới</button>
+            <span class="notes-hint-text">Mẹo: Giữ thẻ <code>{{SHAFT_DIM}}</code> trong nội dung để tự động cập nhật kích thước thông thủy hố thang khi in.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PREVIEW & PRINT A4 VIEW ==================== -->
+    <div id="previewView">
+      <div class="preview-toolbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:800;font-size:12.5px;color:var(--slate);">📑 Chọn PA:</span>
+          <div class="option-tabs" id="previewOptionTabs"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="preview-zoom-group" aria-label="Thu phóng xem trước">
+            <button type="button" class="p-zoom-btn" data-pzoom="75" onclick="setPreviewZoom('75')">75%</button>
+            <button type="button" class="p-zoom-btn active" data-pzoom="100" onclick="setPreviewZoom('100')">100%</button>
+            <button type="button" class="p-zoom-btn" data-pzoom="fit" onclick="setPreviewZoom('fit')">Vừa màn hình</button>
+          </div>
+          <label class="option-pill" style="min-height:30px;padding:3px 10px;font-size:12px;">
+            <input type="checkbox" id="chkPrintIncludeCad" onchange="togglePrintIncludeCad(this.checked)" />
+            📐 In kèm CAD 2D
+          </label>
+          <button type="button" class="btn btn-sm" onclick="setViewMode('edit')">← Quay lại nhập liệu</button>
+          <button type="button" class="btn btn-sm btn-outline-red" onclick="printCurrentOption()">🖨️ In PA hiện tại</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnPrintAll" onclick="printAllOptions()">🖨️ In tất cả PA</button>
+        </div>
+      </div>
+      <div id="printContainerWrap"><div id="printContainer"></div></div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: 48 CABIN MODELS ==================== -->
+  <div class="modal-backdrop" id="cabinModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>🖼️ Chọn Model Carbin (48 mẫu chuẩn tỷ lệ 9:16)</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="text" id="cabinSearchInput" placeholder="Tìm mã mẫu (VD: C03, ECO, LC...)" style="width:240px;height:32px;" oninput="renderCabinModalGrid()" />
+          <button type="button" class="btn btn-sm" onclick="closeModal('cabinModal')">✕ Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">💡 Nhấp để chọn mẫu — <b>ấn giữ vào ảnh</b> để phóng to kiểm tra chi tiết.</div>
+        <div class="visual-grid cabin-modal-grid" id="cabinModalGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SAVE TEMPLATE (MAX 8) ==================== -->
+  <div class="modal-backdrop" id="saveTplModal">
+    <div class="modal-dialog sm">
+      <div class="modal-head">
+        <h3>💾 Lưu mẫu cấu hình nhanh (tối đa 8 mẫu)</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('saveTplModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label">Tên mẫu cấu hình</label>
+          <input type="text" id="inpTplName" placeholder="VD: Nhà phố 450kg MRL 5 tầng" />
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;" id="tplCountInfo"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('saveTplModal')">Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="confirmSaveTemplate()">💾 Lưu mẫu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOAD TEMPLATE ==================== -->
+  <div class="modal-backdrop" id="loadTplModal">
+    <div class="modal-dialog sm">
+      <div class="modal-head">
+        <h3>📂 Nạp mẫu cấu hình thang máy</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('loadTplModal')">✕</button>
+      </div>
+      <div class="modal-body" id="loadTplList"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('loadTplModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CAD 2D ZOOM ==================== -->
+  <div class="modal-backdrop" id="cadZoomModal">
+    <div class="modal-dialog xl">
+      <div class="modal-head">
+        <h3>📐 Bản vẽ CAD 2D chi tiết — Xem rõ Dim &amp; Khe hở</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="cad-tab-group light-ctrl">
+            <button type="button" class="cad-tab-btn active" id="btnCadZoomPlan" onclick="setCadMode('plan')">📐 Mặt bằng</button>
+            <button type="button" class="cad-tab-btn" id="btnCadZoomElev" onclick="setCadMode('elevation')">📏 Mặt cắt đứng</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnCadZoomTheme" onclick="toggleCadTheme()">🌙 Nền tối AutoCAD</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('cadZoomModal')">✕ Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="cad-zoom-stage dark" id="cadZoomStage"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SO SÁNH PHƯƠNG ÁN ==================== -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal-dialog xl">
+      <div class="modal-head">
+        <h3>⚖️ So sánh nhanh các Phương án tư vấn</h3>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="option-pill" style="min-height:30px;padding:3px 10px;font-size:12px;">
+            <input type="checkbox" id="chkCompareDiffOnly" onchange="renderCompareTable()" />
+            Chỉ hiện điểm khác biệt
+          </label>
+          <button type="button" class="btn btn-sm" onclick="closeModal('compareModal')">✕ Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ==================== -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-dialog sm">
+      <div class="modal-head">
+        <h3 id="modalTitle">Xác nhận</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalDesc" style="margin:0;color:var(--slate);font-size:13.5px;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('confirmModal')">Hủy</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESS-AND-HOLD ZOOM OVERLAY -->
+  <div class="zoom-overlay" id="zoomOverlay">
+    <div class="zoom-card">
+      <div class="zoom-stage" id="zoomStage"></div>
+      <div class="zoom-caption" id="zoomCaption"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- BUILD:JS-START (build.py thay khối này bằng <script> khi ghép 1 file) -->
+  <script src="js/01-data-logo.js"></script>
+  <script src="js/02-data-catalog.js"></script>
+  <script src="js/02a-data-motors.js"></script>
+  <script src="js/03-state.js"></script>
+  <script src="js/04-rules-calc.js"></script>
+  <script src="js/05-thumbs-svg.js"></script>
+  <script src="js/06a-cad-shaft-types.js"></script>
+  <script src="js/06-cad-svg.js"></script>
+  <script src="js/07-validation.js"></script>
+  <script src="js/08-ui-form.js"></script>
+  <script src="js/09-options-templates.js"></script>
+  <script src="js/10-print.js"></script>
+  <script src="js/11-utils-boot.js"></script>
+  <!-- BUILD:JS-END -->
+</body>
+</html>

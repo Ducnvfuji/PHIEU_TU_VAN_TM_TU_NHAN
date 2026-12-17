@@ -1,0 +1,178 @@
+    /* ================= VALIDATION SUMMARY BAR & PRINT WARNINGS ================= */
+    .section-nav-inner {
+      width: 100%;
+      max-width: 1604px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .section-nav-inner .section-nav {
+      width: auto;
+      flex: 1;
+      margin: 0;
+      min-width: 0;
+    }
+    .validation-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .val-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid #86EFAC;
+      background: #F0FDF4;
+      color: #166534;
+      white-space: nowrap;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .val-status-btn:hover {
+      filter: brightness(0.97);
+    }
+    .val-status-btn.has-warn {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+      color: #92400E;
+    }
+    .val-status-btn.has-warn:hover {
+      background: #FEF3C7;
+    }
+    .val-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 420px;
+      max-width: 92vw;
+      background: #FFFFFF;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+      z-index: 1300;
+      display: none;
+      overflow: hidden;
+    }
+    .val-popover.open {
+      display: block;
+    }
+    .val-pop-head {
+      padding: 10px 14px;
+      background: #FAFAFA;
+      border-bottom: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #111827;
+    }
+    .val-pop-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .val-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+      text-align: left;
+      width: 100%;
+      background: transparent;
+      font-family: inherit;
+    }
+    .val-item:hover {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+    .val-item-icon {
+      color: #C8102E;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+    .val-item-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #991B1B;
+    }
+    .val-item-desc {
+      font-size: 11.5px;
+      color: #374151;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    @keyframes flashField {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0); }
+      25%, 75% { box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.35); background: #FEF2F2; }
+    }
+    .field-flash {
+      animation: flashField 1.6s ease;
+      border-radius: 7px;
+    }
+
+    /* Print A4 Warning Triangle & Page 2 Legend */
+    .p-warn-tri {
+      display: inline-block;
+      color: #C8102E;
+      font-weight: 900;
+      font-size: 10px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .p-warn-legend {
+      margin-top: 7px;
+      padding: 4.5px 8px;
+      border-left: 2.5px solid #C8102E;
+      background: #FEF2F2;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 9px;
+      color: #7F1D1D;
+      line-height: 1.4;
+    }
+
+    /* ================= COMPARE OPTIONS MODAL ================= */
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .cmp-table th,
+    .cmp-table td {
+      border: 1px solid #E5E7EB;
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .cmp-table thead th {
+      background: #F9FAFB;
+      font-weight: 800;
+      color: #111827;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 2px solid #C8102E;
+    }
+    .cmp-table tr.cmp-diff-row td {
+      background: #FEF9C3 !important;
+    }
+    .cmp-table tr.cmp-diff-row td:first-child {
+      font-weight: 800;
+      color: #854D0E;
+    }
+    .cmp-table tr.cmp-hidden {
+      display: none;
+    }
+

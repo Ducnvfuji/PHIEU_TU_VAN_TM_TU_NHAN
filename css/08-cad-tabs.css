@@ -1,0 +1,99 @@
+    /* ================= CAD 2D LIVE: TABS, THEME & ZOOM MODAL ================= */
+    .cad-plan-box.cad-light {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+    }
+    .cad-plan-box.cad-light .cad-plan-head {
+      background: #F8FAFC;
+      border-bottom-color: #E2E8F0;
+      color: #0F172A;
+    }
+    .cad-plan-box.cad-light .cad-plan-meta {
+      color: #0369A1;
+    }
+    .cad-plan-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cad-tab-group {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .cad-plan-box.cad-light .cad-tab-group,
+    .cad-tab-group.light-ctrl {
+      background: #E2E8F0;
+      border-color: #CBD5E1;
+    }
+    .cad-tab-btn,
+    .cad-tool-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .cad-plan-box.cad-light .cad-tab-btn,
+    .cad-plan-box.cad-light .cad-tool-btn,
+    .cad-tab-group.light-ctrl .cad-tab-btn {
+      color: #334155;
+    }
+    .cad-tab-btn.active {
+      background: #C8102E;
+      color: #FFFFFF !important;
+    }
+    .cad-tool-btn {
+      border: 1px solid #475569;
+      background: rgba(30, 41, 59, 0.75);
+    }
+    .cad-plan-box.cad-light .cad-tool-btn {
+      border-color: #CBD5E1;
+      background: #FFFFFF;
+    }
+    .cad-tool-btn:hover {
+      border-color: #38BDF8;
+      color: #38BDF8;
+    }
+    .cad-plan-box.cad-light .cad-tool-btn:hover {
+      border-color: #C8102E;
+      color: #C8102E;
+    }
+    .modal-dialog.xl {
+      max-width: 1140px;
+    }
+    .cad-zoom-stage {
+      width: 100%;
+      min-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .cad-zoom-stage.dark {
+      background: #0F172A;
+      border: 1px solid #334155;
+    }
+    .cad-zoom-stage.light {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+    }
+    .cad-zoom-stage svg {
+      width: 100%;
+      height: auto;
+      max-height: 72vh;
+      display: block;
+    }
+

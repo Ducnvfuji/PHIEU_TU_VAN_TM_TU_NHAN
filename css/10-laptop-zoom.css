@@ -1,0 +1,352 @@
+    /* ================= LAPTOP <= 1366px SPACE OPTIMIZATION ONLY ================= */
+    .topbar-profile-menu {
+      position: relative;
+      display: none;
+    }
+    .topbar-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 175px;
+      background: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+      padding: 5px;
+      z-index: 1250;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .topbar-dropdown.open {
+      display: flex;
+    }
+    .topbar-dropdown button {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #111827;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .topbar-dropdown button:hover {
+      background: #FEF2F2;
+      color: #C8102E;
+    }
+    .card-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .card-acc-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #D1D5DB;
+      background: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .card-acc-btn:hover {
+      border-color: #C8102E;
+      color: #C8102E;
+    }
+
+    @media (max-width: 1366px) {
+      .topbar {
+        padding: 0 12px;
+        gap: 8px;
+      }
+      .topbar-title {
+        font-size: 12.5px;
+        padding-left: 8px;
+      }
+      .topbar-secondary-btn {
+        display: none !important;
+      }
+      .topbar-profile-menu {
+        display: inline-block;
+      }
+      .card-acc-btn {
+        display: inline-flex;
+      }
+      .card.collapsed .card-body {
+        display: none !important;
+      }
+      .card-header {
+        cursor: pointer;
+      }
+    }
+
+    /* ================= PREVIEW ZOOM & PAGE 3/3 CAD 2D ================= */
+    .preview-zoom-group {
+      display: inline-flex;
+      background: #F3F4F6;
+      padding: 2px;
+      border-radius: 7px;
+      border: 1px solid #D1D5DB;
+      gap: 2px;
+    }
+    .p-zoom-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .p-zoom-btn.active {
+      background: #C8102E;
+      color: #FFFFFF;
+    }
+    #printContainerWrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+    #printContainer {
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+    .p-cad-section-title {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #9B0B23;
+      background: #FEF2F2;
+      border-left: 3px solid #C8102E;
+      padding: 4px 8px;
+      margin: 7px 0 5px;
+      text-transform: uppercase;
+    }
+    .p-cad-frame {
+      border: 0.7pt solid #9CA3AF;
+      border-radius: 4px;
+      background: #FFFFFF;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p-cad-frame svg {
+      width: 100%;
+      height: auto;
+      max-height: 105mm;
+      display: block;
+    }
+    @media print {
+      #printContainer {
+        transform: none !important;
+        margin-bottom: 0 !important;
+      }
+      #printContainerWrap {
+        display: block !important;
+        overflow: visible !important;
+        padding-bottom: 0 !important;
+      }
+    }
+/* ===== GHIM CHUNG 3 THANH ĐẦU TRANG, BẢO VỆ LOGO & CĂN PHẢI NHÓM NÚT ===== */
+.pinned-top-stack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  overflow: visible !important;
+}
+
+.pinned-top-stack > .topbar,
+.pinned-top-stack > #pinnedOptionBar,
+.pinned-top-stack > #quickSectionNav {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Hàng 1: không khóa height cứng để tránh tràn đè xuống hàng 2 khi xuống dòng */
+.pinned-top-stack > .topbar {
+  height: auto !important;
+  min-height: var(--toolbar-h, 54px);
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+}
+.pinned-top-stack .topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.pinned-top-stack .topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.pinned-top-stack .topbar-brand img.js-brand-logo {
+  flex-shrink: 0;
+  height: 28px;
+  width: auto;
+  max-width: none;
+  display: block;
+  object-fit: contain;
+}
+.pinned-top-stack .topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.pinned-top-stack .topbar-actions .btn {
+  padding: 6px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Hàng 2: Thanh Danh sách phương án (trái) + Nút thao tác (căn phải) */
+.pinned-top-stack > #pinnedOptionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 6px 14px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+.pinned-top-stack .option-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pinned-top-stack .option-bar-label {
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--slate);
+  white-space: nowrap;
+}
+.pinned-top-stack .option-bar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* Chừa đúng chiều cao thực tế của khung ghim (JS tự cập nhật --pinned-total-h) */
+body {
+  padding-top: var(--pinned-total-h, 165px) !important;
+}
+.app-shell {
+  padding-top: 14px !important;
+}
+.card[id^="sec"] {
+  scroll-margin-top: calc(var(--pinned-total-h, 165px) + 12px);
+}
+
+/* Khi in A4: ẩn toàn bộ khung ghim, bỏ padding đầu trang */
+@media print {
+  .pinned-top-stack {
+    display: none !important;
+  }
+  body {
+    padding-top: 0 !important;
+  }
+}
+
+/* Tối ưu khoảng cách Hàng 1 trên laptop <= 1366px (đủ độ ưu tiên với .pinned-top-stack) */
+@media (max-width: 1366px) {
+  .pinned-top-stack > .topbar {
+    padding: 6px 10px;
+    gap: 6px 8px;
+  }
+  .pinned-top-stack .topbar-actions {
+    gap: 4px;
+  }
+  .pinned-top-stack .topbar-actions .btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}
+
+/* ===== NÚT ĐÓNG GÓI / MỞ HỒ SƠ TRÊN HÀNG 1 & OVERLAY KÉO-THẢ .JSON ===== */
+.pinned-top-stack .topbar-actions .topbar-file-btn {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+}
+.pinned-top-stack .topbar-actions .topbar-file-btn:hover {
+  border-color: #C8102E;
+  background: #FEF2F2;
+  color: #C8102E;
+}
+
+@media (max-width: 1366px) {
+  .pinned-top-stack .topbar-brand img.js-brand-logo {
+    height: 25px;
+  }
+  .pinned-top-stack .topbar-title {
+    font-size: 12px;
+  }
+  .pinned-top-stack .topbar-actions .btn {
+    padding: 5px 7px;
+    font-size: 11.5px;
+  }
+}
+
+body.project-drag-over::after {
+  content: "📂 Thả file hồ sơ (.json) vào đây để mở";
+  position: fixed;
+  inset: 12px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(254, 242, 242, 0.92);
+  border: 3px dashed #C8102E;
+  border-radius: 14px;
+  color: #9B0B23;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+}
