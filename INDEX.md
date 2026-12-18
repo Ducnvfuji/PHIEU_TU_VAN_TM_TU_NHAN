@@ -15,35 +15,41 @@
 ### `js/02a-data-motors.js` (310 dòng) - Bảng dữ liệu 305 cấu hình động cơ (hãng, tải, tốc độ, mã, kW, biến tần, cáp tải)
 - `MOTOR_CATALOG` :4
 
-### `js/03-state.js` (146 dòng) - State mặc định, kho đa phương án
-- `createDefaultOption()` :4 · `optionsList` :136 · `activeOptionIdx` :137 · `state` :138 · `currentViewMode` :139 · `pendingConfirmAction` :140 · `cadMode` :141 · `cadTheme` :142 · `previewZoomMode` :143 · `printIncludeCad` :144 · `lastPreviewList` :145
+### `js/02b-assets-manifest.js` (8 dòng) - Danh sách ảnh tự sinh từ thư mục assets/ (GitHub Actions cập nhật)
+- (không có khai báo cấp cao)
 
-### `js/04-rules-calc.js` (470 dòng) - QCVN 02:2019, kiểm diện tích cabin, mã thang, tính toán cáp/số tầng  <- SỬA TIÊU CHUẨN Ở ĐÂY
-- `getSalesRole()` :4 · `getCheckerRole()` :12 · `isSteelShaft()` :18 · `getEffectiveShaft()` :23 · `floor50()` :38 · `calcRecommendedCabin()` :42 · `analyzeCabinArea()` :64 · `evaluateQCVN()` :101 · `autoGenerateElevatorCode()` :218 · `syncFloorCountAndTravel()` :230 · `formatGroupedFloorHeights()` :259 · `recalcRopeLength()` :286 · `applyCabinFormula()` :300 · `getBrandMaxLoad()` :324 · `applyMotorRecord()` :329 · `updateMotorModelDatalist()` :339 · `onMotorModelSelected()` :375 · `applyAvgToAllFloors()` :435 · `spd` :453
+### `js/02c-assets-loader.js` (52 dòng) - Bộ nạp ảnh thật từ GitHub + fallback SVG khi chưa có ảnh
+- `fn` :6 · `manifest` :13 · `list` :14 · `targetRaw` :16 · `targetNorm` :17 · `exact` :18 · `fuzzy` :20 · `manifest` :24 · `list` :25 · `bNorm` :31 · `keys` :32 · `hit` :37 · `fallback` :41 · `url` :42 · `loadAttr` :44 · `url` :48
 
-### `js/05-thumbs-svg.js` (152 dòng) - Ảnh thumbnail SVG cho catalog
-- `hashColor()` :4 · `sampleThumbSvg()` :10 · `renderMotorThumb()` :60 · `getCadPalette()` :78
+### `js/03-state.js` (147 dòng) - State mặc định, kho đa phương án
+- `createDefaultOption()` :4 · `optionsList` :137 · `activeOptionIdx` :138 · `state` :139 · `currentViewMode` :140 · `pendingConfirmAction` :141 · `cadMode` :142 · `cadTheme` :143 · `previewZoomMode` :144 · `printIncludeCad` :145 · `lastPreviewList` :146
+
+### `js/04-rules-calc.js` (489 dòng) - QCVN 02:2019, kiểm diện tích cabin, mã thang, tính toán cáp/số tầng  <- SỬA TIÊU CHUẨN Ở ĐÂY
+- `getSalesRole()` :4 · `getCheckerRole()` :12 · `isSteelShaft()` :18 · `getEffectiveShaft()` :23 · `floor50()` :38 · `calcRecommendedCabin()` :42 · `analyzeCabinArea()` :64 · `evaluateQCVN()` :101 · `autoGenerateElevatorCode()` :218 · `syncFloorCountAndTravel()` :230 · `formatGroupedFloorHeights()` :259 · `recalcRopeLength()` :286 · `applyCabinFormula()` :300 · `getBrandMaxLoad()` :324 · `applyMotorRecord()` :329 · `updateMotorModelDatalist()` :339 · `onMotorModelSelected()` :385 · `getRailSuggestion()` :401 · `updateRailSpeedHint()` :410 · `applyCatalogSuggestion()` :436 · `applyAvgToAllFloors()` :482
+
+### `js/05-thumbs-svg.js` (161 dòng) - Ảnh thumbnail SVG cho catalog
+- `hashColor()` :4 · `sampleThumbSvg()` :10 · `renderMotorThumb()` :60 · `getCadPalette()` :87
 
 ### `js/06a-cad-shaft-types.js` (215 dòng) - Kiểu vẽ kết cấu hố: BTCT, BT tường gạch, thép chấn, nhôm định hình, thép hình (mặt bằng + mặt đứng)
 - `t` :48 · `X0` :49 · `oW` :50 · `x0` :51 · `x1` :52 · `fillId` :53 · `ringFill` :55 · `outer` :56 · `inner` :57 · `svg` :59 · `b` :80 · `Ox` :81 · `plate` :82 · `corner` :88 · `b` :100 · `Ox` :101 · `prof` :106 · `tick` :110 · `sh` :146 · `holeW` :150 · `leftW` :151 · `tw` :157 · `tw` :167 · `tw` :177 · `tw` :189 · `ribs` :194 · `tw` :203
 
-### `js/06-cad-svg.js` (612 dòng) - Vẽ bản vẽ CAD mặt bằng / mặt đứng bằng SVG
-- `cwH` :101 · `cwY` :102 · `cwX` :103 · `cwMidX` :104 · `cwH` :112 · `cwY` :113 · `cwX` :114 · `cwMidX` :115 · `cwW` :123 · `cwX` :124 · `cwY` :125 · `cwMidY` :126 · `raw` :303 · `frac` :341 · `fy` :342 · `lbl` :344 · `isEdge` :345 · `beamY` :402 · `motorSpace` :403 · `sheaveCx` :404 · `sheaveCy` :405 · `sheaveCx` :426 · `sheaveCy` :427 · `b` :566 · `b` :570
+### `js/06-cad-svg.js` (665 dòng) - Vẽ bản vẽ CAD mặt bằng / mặt đứng bằng SVG
+- `rearClusterSpace` :105 · `maxCD` :107 · `cabCenterX` :111 · `cwW` :112 · `cwD` :113 · `earW` :114 · `earH` :115 · `cwX` :116 · `cwY` :117 · `cwMidY` :118 · `xCwtRailL` :120 · `xCwtRailR` :121 · `yCarRail` :122 · `carRailOffset` :123 · `xCarRailL` :124 · `xCarRailR` :125 · `cwtPath` :127 · `railY` :186 · `railLX` :187 · `railRX` :188 · `raw` :356 · `frac` :394 · `fy` :395 · `lbl` :397 · `isEdge` :398 · `beamY` :455 · `motorSpace` :456 · `sheaveCx` :457 · `sheaveCy` :458 · `sheaveCx` :479 · `sheaveCy` :480 · `b` :619 · `b` :623
 
 ### `js/07-validation.js` (265 dòng) - Thanh cảnh báo, popover, so sánh phương án
 - `collectValidationWarnings()` :4 · `updateValidationStatusBar()` :106 · `toggleValidationPopover()` :134 · `closeValidationPopover()` :140 · `jumpToValidationField()` :145 · `toggleProfileMenu()` :174 · `closeProfileMenu()` :179 · `toggleCardAccordion()` :185 · `onCardHeaderClick()` :192 · `openCompareModal()` :200 · `renderCompareTable()` :205
 
-### `js/08-ui-form.js` (455 dòng) - Dropdown, gắn sự kiện input, render động, gallery
-- `zoomTimer` :4 · `attachHoldZoom()` :5 · `populateDropdowns()` :37 · `syncStateToInputs()` :61 · `bindInputs()` :75 · `handleFieldSideEffects()` :98 · `quickPickLoad()` :179 · `quickPickSpeed()` :188 · `renderFloorHeightsRow()` :197 · `updateFloorSummaryPreview()` :233 · `renderVisualGallery()` :238 · `renderNotesEditor()` :257 · `addNoteItem()` :279 · `removeNoteItem()` :295 · `updateAllDynamicUI()` :302
+### `js/08-ui-form.js` (457 dòng) - Dropdown, gắn sự kiện input, render động, gallery
+- `zoomTimer` :4 · `attachHoldZoom()` :5 · `populateDropdowns()` :39 · `syncStateToInputs()` :63 · `bindInputs()` :77 · `handleFieldSideEffects()` :100 · `quickPickLoad()` :180 · `quickPickSpeed()` :189 · `renderFloorHeightsRow()` :198 · `updateFloorSummaryPreview()` :234 · `renderVisualGallery()` :239 · `renderNotesEditor()` :258 · `addNoteItem()` :280 · `removeNoteItem()` :296 · `updateAllDynamicUI()` :303
 
 ### `js/09-options-templates.js` (513 dòng) - Quản lý phương án 01/02/..., mẫu cấu hình, localStorage
 - `renderOptionTabs()` :4 · `switchOption()` :28 · `duplicateOption()` :40 · `deleteOption()` :57 · `getDefaultTemplates()` :82 · `loadTemplatesList()` :106 · `openSaveTemplateModal()` :119 · `confirmSaveTemplate()` :128 · `openLoadTemplateModal()` :142 · `applyTemplate()` :165 · `removeTemplate()` :183 · `saveAllOptions()` :190 · `loadDraftOptions()` :196 · `confirmResetNew()` :211 · `PROJECT_FILE_SCHEMA` :236 · `PROJECT_FILE_VERSION` :237 · `lastProjectFileHandle` :238 · `lastProjectFileName` :239 · `buildSafeProjectFileName()` :241 · `buildProjectPayload()` :262 · `triggerJsonDownload()` :273 · `packProjectToJsonFile()` :286 · `parseAndValidateProjectJson()` :341 · `applyImportedProject()` :369 · `importProjectFileObject()` :391 · `openProjectWithFileInput()` :407 · `openProjectFromJsonFile()` :425 · `setupProjectFileShortcutsAndDrop()` :449
 
-### `js/10-print.js` (357 dòng) - Dựng trang xem trước và in A4
-- `formatVnDate()` :4 · `getDoorDesc()` :11 · `renderPrintHeaderHtml()` :16 · `buildOptionPrintHtml()` :32 · `renderPreview()` :279 · `applyPreviewZoom()` :287 · `setPreviewZoom()` :305 · `togglePrintIncludeCad()` :313 · `setViewMode()` :320 · `printCurrentOption()` :338 · `printAllOptions()` :348
+### `js/10-print.js` (358 dòng) - Dựng trang xem trước và in A4
+- `formatVnDate()` :4 · `getDoorDesc()` :11 · `renderPrintHeaderHtml()` :16 · `buildOptionPrintHtml()` :32 · `renderPreview()` :280 · `applyPreviewZoom()` :288 · `setPreviewZoom()` :306 · `togglePrintIncludeCad()` :314 · `setViewMode()` :321 · `printCurrentOption()` :339 · `printAllOptions()` :349
 
-### `js/11-utils-boot.js` (254 dòng) - Modal, Google Maps, toast, khởi động app
-- `openGoogleMaps()` :4 · `openCabinModal()` :10 · `renderCabinModalGrid()` :15 · `openModal()` :42 · `closeModal()` :46 · `openConfirmModal()` :51 · `toastTimer` :60 · `showToast()` :61 · `escapeHtml()` :70 · `bootstrapApp()` :82 · `inp` :168
+### `js/11-utils-boot.js` (301 dòng) - Modal, Google Maps, toast, khởi động app
+- `openGoogleMaps()` :4 · `openCabinModal()` :10 · `renderCabinModalGrid()` :15 · `openModal()` :42 · `closeModal()` :46 · `openConfirmModal()` :51 · `toastTimer` :60 · `showToast()` :61 · `escapeHtml()` :70 · `bootstrapApp()` :82 · `inp` :168 · `updateMotorAutoLock()` :257
 
 ## CSS (nạp theo thứ tự này; thứ tự quyết định cascade, KHÔNG đổi thứ tự)
 
@@ -74,8 +80,8 @@
 ### `css/09-validation.css` (178 dòng) - Thanh cảnh báo, ký hiệu ▲ khi in, modal so sánh
 - VALIDATION SUMMARY BAR & PRINT WARNINGS :1 · Print A4 Warning Triangle & Page 2 Legend :126 · COMPARE OPTIONS MODAL :146
 
-### `css/10-laptop-zoom.css` (352 dòng) - Tối ưu laptop <=1366px, zoom preview, trang 3/3 CAD
-- LAPTOP <= 1366px SPACE OPTIMIZATION ONLY :1 · PREVIEW ZOOM & PAGE 3/3 CAD 2D :93 · GHIM CHUNG 3 THANH ĐẦU TRANG, BẢO VỆ LOGO & CĂN PHẢI NHÓM NÚ :164 · Hàng 1: không khóa height cứng để tránh tràn đè xuống hàng 2 :193 · Hàng 2: Thanh Danh sách phương án (trái) + Nút thao tác (căn :239 · Chừa đúng chiều cao thực tế của khung ghim (JS tự cập nhật - :274 · Khi in A4: ẩn toàn bộ khung ghim, bỏ padding đầu trang :285 · Tối ưu khoảng cách Hàng 1 trên laptop <= 1366px (đủ độ ưu ti :295 · NÚT ĐÓNG GÓI / MỞ HỒ SƠ TRÊN HÀNG 1 & OVERLAY KÉO-THẢ .JSON :310
+### `css/10-laptop-zoom.css` (382 dòng) - Tối ưu laptop <=1366px, zoom preview, trang 3/3 CAD
+- LAPTOP <= 1366px SPACE OPTIMIZATION ONLY :1 · PREVIEW ZOOM & PAGE 3/3 CAD 2D :93 · GHIM CHUNG 3 THANH ĐẦU TRANG, BẢO VỆ LOGO & CĂN PHẢI NHÓM NÚ :164 · Hàng 1: không khóa height cứng để tránh tràn đè xuống hàng 2 :193 · Hàng 2: Thanh Danh sách phương án (trái) + Nút thao tác (căn :239 · Chừa đúng chiều cao thực tế của khung ghim (JS tự cập nhật - :274 · Khi in A4: ẩn toàn bộ khung ghim, bỏ padding đầu trang :285 · Tối ưu khoảng cách Hàng 1 trên laptop <= 1366px (đủ độ ưu ti :295 · NÚT ĐÓNG GÓI / MỞ HỒ SƠ TRÊN HÀNG 1 & OVERLAY KÉO-THẢ .JSON :310 · Làm mờ trường tự tính khi chọn động cơ chuẩn (dùng readonly  :354 · Hiển thị ảnh thật từ thư mục assets/ trên GitHub + fallback  :364
 
 ## Bảng nhanh: yêu cầu -> file cần mở
 

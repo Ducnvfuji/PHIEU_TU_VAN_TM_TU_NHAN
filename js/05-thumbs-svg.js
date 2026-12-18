@@ -61,18 +61,27 @@
       const box = document.getElementById("motorThumb");
       if (!box) return;
       const brand = state.motorBrand || "NIDEC";
-      const shortTag = brand.includes("NIDEC") ? "NIDEC" :
+      const isOther = brand === "Loại khác";
+      const customName = String(state.motorBrandCustom || "").trim();
+      const shortTag = isOther ? (customName.slice(0, 8).toUpperCase() || "KHÁC") :
+                       brand.includes("NIDEC") ? "NIDEC" :
                        brand.includes("JAPAN") ? "FEGL" :
                        brand.includes("TOYAMA") ? "TOYAMA" :
                        brand.includes("THAILAN") ? "THAI" : "KOREA";
-      const accent = brand.includes("NIDEC") ? "#15803D" : "#C8102E";
-      box.innerHTML = `<svg viewBox="0 0 60 46" xmlns="http://www.w3.org/2000/svg" width="60" height="46">
+      const accent = isOther ? "#0284C7" : (brand.includes("NIDEC") ? "#15803D" : "#C8102E");
+      const fallbackSvg = `<svg viewBox="0 0 60 46" xmlns="http://www.w3.org/2000/svg" width="60" height="46">
         <rect width="60" height="46" fill="#FFFFFF"/>
         <circle cx="22" cy="21" r="12" fill="#F3F4F6" stroke="${accent}" stroke-width="2.5"/>
         <circle cx="22" cy="21" r="4" fill="${accent}"/>
         <rect x="33" y="13" width="21" height="16" rx="2" fill="#374151"/>
-        <text x="30" y="42" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="${accent}">${shortTag}</text>
+        <text x="30" y="42" text-anchor="middle" font-family="Arial" font-size="7.2" font-weight="800" fill="${accent}">${escapeHtml(shortTag)}</text>
       </svg>`;
+
+      if (typeof renderMotorAssetHtml === "function" && !isOther) {
+        box.innerHTML = renderMotorAssetHtml(brand, state.motorModel, fallbackSvg);
+      } else {
+        box.innerHTML = fallbackSvg;
+      }
     }
 
     function getCadPalette(theme) {

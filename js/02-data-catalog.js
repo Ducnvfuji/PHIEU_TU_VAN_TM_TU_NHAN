@@ -1,6 +1,6 @@
 
-    const STORAGE_DRAFT_KEY = "fujialpha_project_options_v5";
-    const STORAGE_TEMPLATES_KEY = "fujialpha_saved_templates_v5";
+    const STORAGE_DRAFT_KEY = "fujialpha_project_options_v6";
+    const STORAGE_TEMPLATES_KEY = "fujialpha_saved_templates_v6";
 
     const SALES_LIST = [
       "Lê Hải Lưu", "Đỗ Việt Anh", "Lê Đức Anh", "Vũ Thanh Quang", "Hoàng Văn Tuấn",

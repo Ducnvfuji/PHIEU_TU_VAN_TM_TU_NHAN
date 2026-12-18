@@ -12,7 +12,9 @@
           const cp = document.getElementById("zoomCaption");
           if (ov && st && cp) {
             st.className = "zoom-stage " + stageClass;
-            st.innerHTML = sampleThumbSvg(code, kind);
+            st.innerHTML = (typeof renderModelThumb === "function")
+              ? renderModelThumb(code, kind, { eager: true })
+              : sampleThumbSvg(code, kind);
             cp.textContent = code;
             ov.classList.add("show");
           }
@@ -149,16 +151,15 @@
           }
         }
       }
-      if (["loadKg", "speed", "motorBrand"].includes(key)) {
+      if (["loadKg", "speed"].includes(key)) {
         applyCatalogSuggestion(false);
       }
-      if (["loadKg", "speed", "motorBrand"].includes(key)) {
-              applyCatalogSuggestion(false);
-            }
-
-            if (key === "motorModel") {
-              onMotorModelSelected();
-            }
+      if (key === "motorBrand" && state.motorBrand !== "Loại khác") {
+        applyCatalogSuggestion(false);
+      }
+      if (key === "motorModel") {
+        onMotorModelSelected();
+      }
 
       if (["ohHeight", "pitDepth", "ropeStrands", "tractionRatio"].includes(key)) {
         recalcRopeLength(false);
@@ -245,7 +246,7 @@
         const card = document.createElement("div");
         card.className = "visual-item" + (code === activeVal ? " active" : "");
         card.innerHTML = `
-          <div class="visual-thumb ${ratioClass}">${sampleThumbSvg(code, kind)}</div>
+          <div class="visual-thumb ${ratioClass}">${typeof renderModelThumb === "function" ? renderModelThumb(code, kind) : sampleThumbSvg(code, kind)}</div>
           <div class="visual-name" title="${code}">${code}</div>
         `;
         card.addEventListener("click", () => onPick(code));
@@ -381,12 +382,11 @@
         `;
       }
 
-// Motor & Comp chain
-      renderMotorThumb();
-      updateMotorModelDatalist();
-
       // Motor & Comp chain
       renderMotorThumb();
+      updateMotorModelDatalist();
+      if (typeof updateMotorAutoLock === "function") updateMotorAutoLock();
+      if (typeof updateRailSpeedHint === "function") updateRailSpeedHint();
       renderCadPlan();
       const noChain = state.compChainUse === "Không sử dụng";
       const ct = document.getElementById("inpChainType");
@@ -402,7 +402,9 @@
       if (heroThumb && heroName) {
         if (isPickMode) {
           heroThumb.style.display = "block";
-          heroThumb.innerHTML = sampleThumbSvg(state.cabinModel || "FJA-C03-TC", "cabin");
+          heroThumb.innerHTML = (typeof renderModelThumb === "function")
+            ? renderModelThumb(state.cabinModel || "FJA-C03-TC", "cabin", { eager: true })
+            : sampleThumbSvg(state.cabinModel || "FJA-C03-TC", "cabin");
           heroName.textContent = state.cabinModel || "FJA-C03-TC";
           // Re-bind zoom on hero thumb cleanly by cloning
           const clone = heroThumb.cloneNode(true);

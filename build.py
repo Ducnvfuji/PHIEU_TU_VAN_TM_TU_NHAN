@@ -43,6 +43,8 @@ DESC = {
     "01-data-logo.js": "Logo base64 (1 dòng rất dài - KHÔNG MỞ ĐỌC)",
     "02-data-catalog.js": "Danh sách nhân sự, tải trọng, tốc độ, cửa, motor, ray, model cabin/sàn/trần/tay vịn",
     "02a-data-motors.js": "Bảng dữ liệu 305 cấu hình động cơ (hãng, tải, tốc độ, mã, kW, biến tần, cáp tải)",
+    "02b-assets-manifest.js": "Danh sách ảnh tự sinh từ thư mục assets/ (GitHub Actions cập nhật)",
+    "02c-assets-loader.js": "Bộ nạp ảnh thật từ GitHub + fallback SVG khi chưa có ảnh",
     "03-state.js": "State mặc định, kho đa phương án",
     "04-rules-calc.js": "QCVN 02:2019, kiểm diện tích cabin, mã thang, tính toán cáp/số tầng  <- SỬA TIÊU CHUẨN Ở ĐÂY",
     "05-thumbs-svg.js": "Ảnh thumbnail SVG cho catalog",

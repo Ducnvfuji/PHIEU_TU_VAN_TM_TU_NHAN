@@ -1928,6 +1928,36 @@ body.project-drag-over::after {
   pointer-events: none;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
 }
+
+/* Làm mờ trường tự tính khi chọn động cơ chuẩn (dùng readonly để vẫn lưu/in giá trị) */
+input.auto-locked,
+select.auto-locked {
+  background: #F3F4F6 !important;
+  color: #6B7280 !important;
+  border-color: #D1D5DB !important;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* Hiển thị ảnh thật từ thư mục assets/ trên GitHub + fallback SVG */
+.visual-thumb img.real-asset,
+.zoom-stage img.real-asset {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.motor-thumb img.real-asset {
+  width: 60px;
+  height: 46px;
+  object-fit: contain;
+  display: block;
+  background: #FFFFFF;
+}
+.thumb-svg-fallback {
+  width: 100%;
+  height: 100%;
+}
   </style>
 </head>
 <body>
@@ -2033,6 +2063,7 @@ body.project-drag-over::after {
             <div class="field col-3">
               <label class="field-label">Công trình</label>
               <select data-bind="projectType">
+                <option value="">-- Chọn loại công trình --</option>
                 <option value="Nhà ở tư nhân">Nhà ở tư nhân</option>
                 <option value="Biệt thự tư nhân">Biệt thự tư nhân</option>
                 <option value="Văn phòng kinh doanh">Văn phòng kinh doanh</option>
@@ -2041,7 +2072,7 @@ body.project-drag-over::after {
             </div>
             <div class="field col-3">
               <label class="field-label">Chủ đầu tư / Khách hàng</label>
-              <input type="text" data-bind="investorName" placeholder="VD: Mr. Bình" />
+              <input type="text" data-bind="investorName" placeholder="Nhập tên chủ đầu tư / khách hàng..." />
             </div>
             <div class="field col-4">
               <label class="field-label">Địa điểm công trình</label>
@@ -2222,6 +2253,7 @@ body.project-drag-over::after {
               <div class="field col-4">
                 <label class="field-label"><span><span class="item-no">11</span> Dầm đặt giá máy</span></label>
                 <select data-bind="machineBeamType">
+                  <option value="Dầm máy vắt chéo">Dầm máy vắt chéo</option>
                   <option value="Trên dầm Bê tông cốt thép">Trên dầm Bê tông cốt thép</option>
                   <option value="Động cơ đặt trên Rail">Động cơ đặt trên Rail</option>
                   <option value="Trên dầm khung thép">Trên dầm khung thép</option>
@@ -2468,7 +2500,9 @@ body.project-drag-over::after {
                         <option value="FUJI-THAILAN">FUJI-THAILAN</option>
                         <option value="FUJI-KOREA">FUJI-KOREA</option>
                         <option value="NIDEC">NIDEC</option>
+                        <option value="Loại khác">Loại khác</option>
                       </select>
+                      <input type="text" data-bind="motorBrandCustom" id="inpMotorBrandCustom" placeholder="Nhập tên hãng động cơ..." style="display:none;margin-top:5px;" />
                     </div>
  <div class="field col-5">
                       <input type="text" data-bind="motorModel" id="inpMotorModel" list="motorModelList" placeholder="Mã hiệu động cơ (VD: WJC-450-100)" style="font-weight:700;" />
@@ -2576,7 +2610,7 @@ body.project-drag-over::after {
             <!-- Mục 28, 29, 30, 31 xếp hàng bên trái | Xem trước Model Carbin lớn bên phải -->
             <div class="col-7" style="display:flex;flex-direction:column;gap:11px;">
               <div class="field">
-                <label class="field-label"><span><span class="item-no">29</span> Model Carbin (48 mẫu tỷ lệ 9:16 hoặc Kinh doanh chỉ định)</span></label>
+                <label class="field-label"><span><span class="item-no">29</span> Model Carbin (48 mẫu hoặc Kinh doanh chỉ định)</span></label>
                 <div class="input-row">
                   <div class="option-group">
                     <label class="option-pill"><input type="radio" name="cabinModelMode" value="Chọn theo mẫu" data-bind="cabinModelMode" /> Chọn theo mẫu</label>
@@ -2647,10 +2681,10 @@ body.project-drag-over::after {
               </div>
             </div>
 
-            <!-- Mục 32 & 33: Sàn & Trần giả đồng bộ tỷ lệ 4:3 và kích thước 50% -->
+            <!-- Mục 33 & 34: Sàn & Trần giả đồng bộ kích thước 50% -->
             <div class="field col-6">
               <label class="field-label">
-                <span><span class="item-no">33</span> Sàn cabin (6 mẫu tỷ lệ 4:3)</span>
+                <span><span class="item-no">33</span> Sàn cabin (6 mẫu)</span>
                 <span class="zoom-tip">Ấn giữ ảnh để phóng to</span>
               </label>
               <div class="option-group">
@@ -2662,7 +2696,7 @@ body.project-drag-over::after {
 
             <div class="field col-6">
               <label class="field-label">
-                <span><span class="item-no">34</span> Trần cabin / Trần giả (8 mẫu tỷ lệ 4:3)</span>
+                <span><span class="item-no">34</span> Trần cabin / Trần giả (8 mẫu)</span>
                 <span class="zoom-tip">Ấn giữ ảnh để phóng to</span>
               </label>
               <div class="option-group">
@@ -2695,76 +2729,85 @@ body.project-drag-over::after {
 
             <div class="sub-divider">Cửa thang máy, Khung bao cửa, Tiêu chuẩn Phòng cháy &amp; Đối trọng - Giảm chấn</div>
 
-            <!-- Mục 35, 36, 37: Cửa -->
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">36</span> Cửa Carbin</span></label>
-              <div class="option-group" style="margin-bottom:3px;">
-                <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox" data-bind="doorCabinMat" /> Inox</label>
-                <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox xen kính" data-bind="doorCabinMat" /> Inox xen kính</label>
+            <!-- 3 cột: Cửa Carbin + Phòng cháy | Cửa Tầng chính + Khung bao + Hiển thị ngang | Cửa Tầng khác + Khung bao + Hiển thị ngang -->
+            <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">36</span> Cửa Carbin</span></label>
+                <div class="option-group" style="margin-bottom:3px;">
+                  <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox" data-bind="doorCabinMat" /> Inox</label>
+                  <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox xen kính" data-bind="doorCabinMat" /> Inox xen kính</label>
+                </div>
+                <select data-bind="doorCabinType" class="door-type-select"></select>
               </div>
-              <select data-bind="doorCabinType" class="door-type-select"></select>
-            </div>
 
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">37</span> Cửa Tầng chính</span></label>
-              <div class="option-group" style="margin-bottom:3px;">
-                <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox" data-bind="doorMainMat" /> Inox</label>
-                <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox xen kính" data-bind="doorMainMat" /> Inox xen kính</label>
-              </div>
-              <select data-bind="doorMainType" class="door-type-select"></select>
-            </div>
-
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">38</span> Cửa Tầng khác</span></label>
-              <div class="option-group" style="margin-bottom:3px;">
-                <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox" data-bind="doorOtherMat" /> Inox</label>
-                <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox xen kính" data-bind="doorOtherMat" /> Inox xen kính</label>
-              </div>
-              <select data-bind="doorOtherType" class="door-type-select"></select>
-            </div>
-
-            <!-- Mục 38, 39, 40: Khung bao + Hiển thị ngang & Phòng cháy -->
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">39</span> Khung bao &amp; Hiển thị ngang tầng chính</span></label>
-              <select data-bind="jambMain">
-                <option value="Bản hẹp">Bản hẹp</option>
-                <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
-                <option value="Bản rộng">Bản rộng</option>
-              </select>
-              <div class="input-row" style="margin-top:4px;">
-                <span style="font-size:12px;font-weight:700;color:var(--slate);">Hiển thị ngang tầng chính:</span>
-                <label class="option-pill"><input type="radio" name="horzDispMain" value="Có" data-bind="horzDispMain" /> Có</label>
-                <label class="option-pill"><input type="radio" name="horzDispMain" value="Không" data-bind="horzDispMain" /> Không</label>
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">41</span> Tiêu chuẩn Phòng cháy</span></label>
+                <select data-bind="fireStandard" id="selFireStandard">
+                  <option value="Cửa thường">Cửa thường</option>
+                  <option value="E30">E30</option>
+                  <option value="E60">E60</option>
+                  <option value="E120">E120</option>
+                  <option value="EI30">EI30</option>
+                  <option value="EI45">EI45</option>
+                  <option value="EI60">EI60</option>
+                  <option value="EI120">EI120</option>
+                </select>
+                <div id="fireStdHint" class="hint-box" style="margin-top:4px;"></div>
               </div>
             </div>
 
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">40</span> Khung bao &amp; Hiển thị ngang tầng khác</span></label>
-              <select data-bind="jambOther">
-                <option value="Bản hẹp">Bản hẹp</option>
-                <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
-                <option value="Bản rộng">Bản rộng</option>
-              </select>
-              <div class="input-row" style="margin-top:4px;">
-                <span style="font-size:12px;font-weight:700;color:var(--slate);">Hiển thị ngang tầng khác:</span>
-                <label class="option-pill"><input type="radio" name="horzDispOther" value="Có" data-bind="horzDispOther" /> Có</label>
-                <label class="option-pill"><input type="radio" name="horzDispOther" value="Không" data-bind="horzDispOther" /> Không</label>
+            <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">37</span> Cửa Tầng chính</span></label>
+                <div class="option-group" style="margin-bottom:3px;">
+                  <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox" data-bind="doorMainMat" /> Inox</label>
+                  <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox xen kính" data-bind="doorMainMat" /> Inox xen kính</label>
+                </div>
+                <select data-bind="doorMainType" class="door-type-select"></select>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">39</span> Khung bao tầng chính</span></label>
+                <select data-bind="jambMain">
+                  <option value="Bản hẹp">Bản hẹp</option>
+                  <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
+                  <option value="Bản rộng">Bản rộng</option>
+                </select>
+                <div style="margin-top:6px;">
+                  <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:4px;">Hiển thị ngang tầng chính</div>
+                  <div class="option-group">
+                    <label class="option-pill"><input type="radio" name="horzDispMain" value="Có" data-bind="horzDispMain" /> Có</label>
+                    <label class="option-pill"><input type="radio" name="horzDispMain" value="Không" data-bind="horzDispMain" /> Không</label>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">41</span> Tiêu chuẩn Phòng cháy</span></label>
-              <select data-bind="fireStandard" id="selFireStandard">
-                <option value="Cửa thường">Cửa thường</option>
-                <option value="E30">E30</option>
-                <option value="E60">E60</option>
-                <option value="E120">E120</option>
-                <option value="EI30">EI30</option>
-                <option value="EI45">EI45</option>
-                <option value="EI60">EI60</option>
-                <option value="EI120">EI120</option>
-              </select>
-              <div id="fireStdHint" class="hint-box" style="margin-top:4px;"></div>
+            <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">38</span> Cửa Tầng khác</span></label>
+                <div class="option-group" style="margin-bottom:3px;">
+                  <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox" data-bind="doorOtherMat" /> Inox</label>
+                  <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox xen kính" data-bind="doorOtherMat" /> Inox xen kính</label>
+                </div>
+                <select data-bind="doorOtherType" class="door-type-select"></select>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">40</span> Khung bao tầng khác</span></label>
+                <select data-bind="jambOther">
+                  <option value="Bản hẹp">Bản hẹp</option>
+                  <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
+                  <option value="Bản rộng">Bản rộng</option>
+                </select>
+                <div style="margin-top:6px;">
+                  <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:4px;">Hiển thị ngang tầng khác</div>
+                  <div class="option-group">
+                    <label class="option-pill"><input type="radio" name="horzDispOther" value="Có" data-bind="horzDispOther" /> Có</label>
+                    <label class="option-pill"><input type="radio" name="horzDispOther" value="Không" data-bind="horzDispOther" /> Không</label>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Mục 41, 42, 43: Đối trọng (hỗ trợ tích chọn cả 2 loại bo) & Giảm chấn -->
@@ -2971,7 +3014,7 @@ body.project-drag-over::after {
   <div class="modal-backdrop" id="cabinModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>🖼️ Chọn Model Carbin (48 mẫu chuẩn tỷ lệ 9:16)</h3>
+        <h3>🖼️ Chọn Model Carbin (48 mẫu)</h3>
         <div style="display:flex;align-items:center;gap:8px;">
           <input type="text" id="cabinSearchInput" placeholder="Tìm mã mẫu (VD: C03, ECO, LC...)" style="width:240px;height:32px;" oninput="renderCabinModalGrid()" />
           <button type="button" class="btn btn-sm" onclick="closeModal('cabinModal')">✕ Đóng</button>
@@ -3089,8 +3132,8 @@ body.project-drag-over::after {
        ========================================================================== */
     const EMBEDDED_LOGO_DATA_URI = "data:image/png;base64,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";
 
-    const STORAGE_DRAFT_KEY = "fujialpha_project_options_v5";
-    const STORAGE_TEMPLATES_KEY = "fujialpha_saved_templates_v5";
+    const STORAGE_DRAFT_KEY = "fujialpha_project_options_v6";
+    const STORAGE_TEMPLATES_KEY = "fujialpha_saved_templates_v6";
 
     const SALES_LIST = [
       "Lê Hải Lưu", "Đỗ Việt Anh", "Lê Đức Anh", "Vũ Thanh Quang", "Hoàng Văn Tuấn",
@@ -3517,15 +3560,75 @@ body.project-drag-over::after {
       { brand: "FUJI-KOREA", load: 2500, speed: 1.75, model: "FJK2-B2500-175(480)", power: 27.8, inverter: 45.0, strands: 7, dia: 12 },
       { brand: "FUJI-KOREA", load: 2500, speed: 2.0, model: "FJK2-B2500-200(480)", power: 31.8, inverter: 45.0, strands: 7, dia: 12 }
     ];
+/* TỰ SINH bởi tools/gen_assets_manifest.py — không sửa tay */
+window.ASSETS_MANIFEST = {
+  "cabin": [],
+  "floor": [],
+  "ceiling": [],
+  "handrail": [],
+  "motor": []
+};
+(function () {
+  function normKey(s) {
+    return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+  function baseNoExt(path) {
+    const fn = String(path || "").split("/").pop() || "";
+    return fn.replace(/\.[^.]+$/, "");
+  }
+  function encodeRelUrl(path) {
+    return String(path || "").split("/").map(encodeURIComponent).join("/");
+  }
+  function resolveModelAssetUrl(code, kind) {
+    const manifest = window.ASSETS_MANIFEST || {};
+    const list = Array.isArray(manifest[kind]) ? manifest[kind] : [];
+    if (!list.length || !code) return "";
+    const targetRaw = String(code).trim().toLowerCase();
+    const targetNorm = normKey(code);
+    const exact = list.find(p => baseNoExt(p).toLowerCase() === targetRaw);
+    if (exact) return encodeRelUrl(exact);
+    const fuzzy = list.find(p => normKey(baseNoExt(p)) === targetNorm);
+    return fuzzy ? encodeRelUrl(fuzzy) : "";
+  }
+  function resolveMotorAssetUrl(brand, model) {
+    const manifest = window.ASSETS_MANIFEST || {};
+    const list = Array.isArray(manifest.motor) ? manifest.motor : [];
+    if (!list.length) return "";
+    if (model) {
+      const mUrl = resolveModelAssetUrl(model, "motor");
+      if (mUrl) return mUrl;
+    }
+    const bNorm = normKey(brand);
+    const keys = bNorm.includes("NIDEC") ? ["NIDEC"]
+      : bNorm.includes("JAPAN") || bNorm.includes("FEGL") ? ["FEGL", "JAPAN"]
+      : bNorm.includes("TOYAMA") ? ["TOYAMA"]
+      : bNorm.includes("THAILAN") ? ["THAILAN", "THAI"]
+      : bNorm.includes("KOREA") ? ["KOREA"] : [bNorm];
+    const hit = list.find(p => keys.some(k => k && normKey(baseNoExt(p)).includes(k)));
+    return hit ? encodeRelUrl(hit) : "";
+  }
+  window.renderModelThumb = function (code, kind, opts) {
+    const fallback = (typeof sampleThumbSvg === "function") ? sampleThumbSvg(code, kind) : "";
+    const url = resolveModelAssetUrl(code, kind);
+    if (!url) return fallback;
+    const loadAttr = (opts && opts.eager) ? "eager" : "lazy";
+    return `<img class="real-asset" src="${url}" alt="${escapeHtml(code)}" loading="${loadAttr}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';" /><div class="thumb-svg-fallback" style="display:none;">${fallback}</div>`;
+  };
+  window.renderMotorAssetHtml = function (brand, model, fallbackSvg) {
+    const url = resolveMotorAssetUrl(brand, model);
+    if (!url) return fallbackSvg;
+    return `<img class="real-asset" src="${url}" alt="${escapeHtml(brand)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';" /><div class="thumb-svg-fallback" style="display:none;">${fallbackSvg}</div>`;
+  };
+})();
     /* ==========================================================================
        2. DEFAULT STATE & MULTI-OPTION STORE
        ========================================================================== */
     function createDefaultOption(optNum = "01") {
       return {
-        projectType: "Nhà ở tư nhân",
-        investorName: "Mr. Bình",
-        projectAddress: "SB 01-168 Vinhome Ocean Park 1, Đa Tốn, Gia Lâm, HN",
-        consultDate: "2026-12-10",
+        projectType: "",
+        investorName: "",
+        projectAddress: "",
+        consultDate: new Date().toISOString().slice(0, 10),
         optionNumber: optNum,
         salesPerson: "Lê Hải Lưu",
         designerName: "Ngô Đăng Quang",
@@ -3543,7 +3646,7 @@ body.project-drag-over::after {
         speed: "1.0",
         cwtPosition: "Phía sau Cabin",
         shaftStructure: "Hố bê tông tường gạch [tiêu chuẩn]",
-        machineBeamType: "Trên dầm Bê tông cốt thép",
+        machineBeamType: "Dầm máy vắt chéo",
         liftingHook: "Chủ đầu tư cung cấp và thực hiện",
         tractionRatio: "2:1",
         floors: 5,
@@ -3555,25 +3658,26 @@ body.project-drag-over::after {
         floorHeights: [3400, 3400, 3400, 3400],
 
         shaftW: 1600,
-        shaftD: 1500,
+        shaftD: 1600,
         steelOuterW: 1580,
-        steelOuterD: 1480,
+        steelOuterD: 1580,
         steelInnerW: 1500,
-        steelInnerD: 1400,
+        steelInnerD: 1500,
         autoCalcCabin: true,
         cabinW: 1150,
-        cabinD: 950,
+        cabinD: 1050,
         cabinH: 2350,
         doorW: 700,
         doorH: 2100,
 
-        ohHeight: 4600,
-        beamHeight: 3500,
-        beamLayout: "Đặt lệch",
+        ohHeight: 4800,
+        beamHeight: 3900,
+        beamLayout: "Vắt ngang",
         roomHeight: 2200,
         pitDepth: 1400,
 
         motorBrand: "NIDEC",
+        motorBrandCustom: "",
         motorModel: "WJC-450-100",
         motorPower: 3.0,
         controllerType: "Đồng bộ với Động cơ",
@@ -4004,6 +4108,16 @@ body.project-drag-over::after {
       const dl = document.getElementById("motorModelList");
       const hint = document.getElementById("motorCatalogHint");
       const brand = state.motorBrand || "NIDEC";
+
+      if (brand === "Loại khác") {
+        if (dl) dl.innerHTML = "";
+        if (hint) {
+          hint.style.color = "var(--accent, #0284C7)";
+          hint.textContent = "Chế độ nhập thủ công — nhập hãng, mã hiệu, công suất, tủ điện/biến tần, số sợi & Ø cáp; tổng mét cáp vẫn tự tính theo công thức.";
+        }
+        return;
+      }
+
       const load = Number(state.loadKg) || 450;
       const speed = Number(state.speed) || 1.0;
       const matches = getMatchingMotors(brand, load, speed);
@@ -4025,12 +4139,12 @@ body.project-drag-over::after {
           const maxLoad = getBrandMaxLoad(brand);
           hint.style.color = "#DC2626";
           if (load > maxLoad) {
-            hint.textContent = `⚠ Vượt quá tải trọng hãng ${brand} (tối đa ${maxLoad} kg). Vui lòng đổi hãng hoặc nhập tay.`;
+            hint.textContent = `⚠ Vượt quá tải trọng hãng ${brand} (tối đa ${maxLoad} kg). Vui lòng đổi hãng hoặc chọn "Loại khác".`;
           } else {
             const availSpeeds = [...new Set(MOTOR_CATALOG.filter(m => m.brand === brand && m.load === load).map(m => m.speed))].sort((a, b) => a - b);
             hint.textContent = availSpeeds.length
               ? `⚠ Hãng ${brand} (${load} kg) chỉ có tốc độ: ${availSpeeds.join(", ")} m/s.`
-              : `⚠ Hãng ${brand} chưa có mã chuẩn cho ${load} kg – ${speed} m/s. Vui lòng đổi hãng hoặc nhập tay.`;
+              : `⚠ Hãng ${brand} chưa có mã chuẩn cho ${load} kg – ${speed} m/s. Vui lòng đổi hãng hoặc chọn "Loại khác".`;
           }
         }
       }
@@ -4038,6 +4152,7 @@ body.project-drag-over::after {
 
     function onMotorModelSelected() {
       const brand = state.motorBrand || "NIDEC";
+      if (brand === "Loại khác") return;
       const load = Number(state.loadKg) || 450;
       const speed = Number(state.speed) || 1.0;
       const val = String(state.motorModel || "").trim();
@@ -4051,50 +4166,86 @@ body.project-drag-over::after {
       }
     }
 
-function getRailSuggestion(loadKg, speedVal) {
-  const load = Number(loadKg) || 450;
-  const speed = Number(speedVal) || 1.0;
-  if (speed > 2.5) {
-    return { manualRequired: true };
-  }
-  const tierList = speed <= 1.0 ? RAIL_CATALOG.low : RAIL_CATALOG.high;
-  const matched = tierList.find(r => load <= r.maxLoad) || tierList[tierList.length - 1];
-  return { manualRequired: false, cabin: matched.cabin, cwt: matched.cwt };
-}
-
-function applyCatalogSuggestion(notify = false) {
-  const load = Number(state.loadKg) || 450;
-  const speed = Number(state.speed) || 1.0;
-  const brand = state.motorBrand || "NIDEC";
-  const candidates = MOTOR_CATALOG.filter(m => m.brand === brand);
-  const motor = candidates.find(m => load <= m.maxLoad) || candidates[candidates.length - 1];
-  if (motor) {
-    state.motorModel = motor.model;
-    state.motorPower = motor.power;
-    state.inverterPower = motor.inverter;
-    state.ropeStrands = motor.strands;
-    state.ropeDiameter = motor.dia;
-  }
-
-  const rail = getRailSuggestion(load, speed);
-  if (!rail.manualRequired) {
-    state.railCabinType = rail.cabin;
-    state.railCwtType = rail.cwt;
-  }
-
-  recalcRopeLength(false);
-  syncStateToInputs();
-  updateAllDynamicUI();
-  saveAllOptions();
-
-  if (notify) {
-    if (rail.manualRequired) {
-      showToast(`Đã gợi ý động cơ ${state.motorModel}. Riêng Rail tốc độ > 2,5 m/s: dữ liệu update sau, yêu cầu nhập tay.`);
-    } else {
-      showToast(`Đã gợi ý động cơ ${state.motorModel} (${state.motorPower} kW) & Rail ${state.railCabinType}/${state.railCwtType}.`);
+    function getRailSuggestion(loadKg, speedVal) {
+      const load = Number(loadKg) || 450;
+      const speed = Number(speedVal) || 1.0;
+      if (speed > 2.5) return { manualRequired: true };
+      const tierList = speed <= 1.0 ? RAIL_CATALOG.low : RAIL_CATALOG.high;
+      const matched = tierList.find(r => load <= r.maxLoad) || tierList[tierList.length - 1];
+      return { manualRequired: false, cabin: matched.cabin, cwt: matched.cwt };
     }
-  }
-}
+
+    function updateRailSpeedHint() {
+      const railCwtInp = document.querySelector('[data-bind="railCwtType"]');
+      if (!railCwtInp) return;
+      const fieldWrap = railCwtInp.closest(".field");
+      let railHint = document.getElementById("railSpeedHint");
+      if (!railHint && fieldWrap) {
+        railHint = document.createElement("div");
+        railHint.id = "railSpeedHint";
+        fieldWrap.appendChild(railHint);
+      }
+      if (!railHint) return;
+      const spd = Number(state.speed) || 0;
+      if (spd > 2.5) {
+        railHint.style.display = "block";
+        railHint.className = "hint-box warn";
+        railHint.style.marginTop = "6px";
+        railHint.innerHTML = `⚠️ <b>Tốc độ &gt; 2,5 m/s (${spd} m/s):</b> Dữ liệu update sau, yêu cầu nhập tay Rail cabin &amp; Rail đối trọng.`;
+      } else {
+        const recRail = getRailSuggestion(state.loadKg, spd);
+        railHint.style.display = "block";
+        railHint.className = "hint-box ok";
+        railHint.style.marginTop = "6px";
+        railHint.innerHTML = `✓ Chuẩn Rail (${state.loadKg} kg · ${spd} m/s): Cabin <b>${recRail.cabin}</b> / Đối trọng <b>${recRail.cwt}</b>.`;
+      }
+    }
+
+    function applyCatalogSuggestion(notify = false) {
+      const load = Number(state.loadKg) || 450;
+      const speed = Number(state.speed) || 1.0;
+      const brand = state.motorBrand || "NIDEC";
+      const isOther = brand === "Loại khác";
+
+      if (!isOther) {
+        const exact = getMatchingMotors(brand, load, speed);
+        let motor = exact[0] || null;
+        if (!motor) {
+          const candidates = MOTOR_CATALOG.filter(m => m.brand === brand);
+          motor = candidates.find(m => (typeof m.load === "number" ? m.load >= load : load <= m.maxLoad)) || null;
+        }
+        if (motor) {
+          state.motorModel = motor.model;
+          state.motorPower = motor.power;
+          state.inverterPower = motor.inverter;
+          state.ropeStrands = motor.strands;
+          state.ropeDiameter = motor.dia;
+        }
+      }
+
+      const rail = getRailSuggestion(load, speed);
+      if (!rail.manualRequired) {
+        state.railCabinType = rail.cabin;
+        state.railCwtType = rail.cwt;
+      }
+
+      recalcRopeLength(false);
+      syncStateToInputs();
+      updateAllDynamicUI();
+      saveAllOptions();
+
+      if (notify) {
+        if (isOther) {
+          showToast(rail.manualRequired
+            ? "Giữ nguyên thông số động cơ tùy chỉnh. Rail > 2,5 m/s: vui lòng nhập tay."
+            : `Giữ nguyên thông số động cơ tùy chỉnh & đã gợi ý Rail ${state.railCabinType}/${state.railCwtType}.`);
+        } else if (rail.manualRequired) {
+          showToast(`Đã gợi ý động cơ ${state.motorModel}. Riêng Rail tốc độ > 2,5 m/s: dữ liệu update sau, yêu cầu nhập tay.`);
+        } else {
+          showToast(`Đã gợi ý động cơ ${state.motorModel} (${state.motorPower} kW) & Rail ${state.railCabinType}/${state.railCwtType}.`);
+        }
+      }
+    }
 
     function applyAvgToAllFloors() {
       syncFloorCountAndTravel(true);
@@ -4103,33 +4254,6 @@ function applyCatalogSuggestion(notify = false) {
       updateAllDynamicUI();
       saveAllOptions();
       showToast(`Đã chia đều ${state.floors - 1} tầng × ${state.avgFloorHeight} mm.`);
-      // Ghi chú Rail dẫn hướng theo tốc độ
-const railCwtInp = document.querySelector('[data-bind="railCwtType"]');
-if (railCwtInp) {
-  const fieldWrap = railCwtInp.closest(".field");
-  let railHint = document.getElementById("railSpeedHint");
-  if (!railHint && fieldWrap) {
-    railHint = document.createElement("div");
-    railHint.id = "railSpeedHint";
-    fieldWrap.appendChild(railHint);
-  }
-  if (railHint) {
-    const spd = Number(state.speed) || 0;
-    if (spd > 2.5) {
-      railHint.style.display = "block";
-      railHint.className = "hint-box warn";
-      railHint.style.marginTop = "6px";
-      railHint.innerHTML = `⚠️ <b>Tốc độ &gt; 2,5 m/s (${spd} m/s):</b> Dữ liệu update sau, yêu cầu nhập tay Rail cabin &amp; Rail đối trọng.`;
-    } else {
-      const recRail = getRailSuggestion(state.loadKg, spd);
-      railHint.style.display = "block";
-      railHint.className = "hint-box ok";
-      railHint.style.marginTop = "6px";
-      railHint.innerHTML = `✓ Chuẩn Rail (${state.loadKg} kg · ${spd} m/s): Cabin <b>${recRail.cabin}</b> / Đối trọng <b>${recRail.cwt}</b>.`;
-    }
-  }
-}
-    
     }
     /* ==========================================================================
        4. VISUAL THUMBNAIL SVG ART (FOR CATALOG SAMPLES & MOTOR ICON ONLY)
@@ -4194,18 +4318,27 @@ if (railCwtInp) {
       const box = document.getElementById("motorThumb");
       if (!box) return;
       const brand = state.motorBrand || "NIDEC";
-      const shortTag = brand.includes("NIDEC") ? "NIDEC" :
+      const isOther = brand === "Loại khác";
+      const customName = String(state.motorBrandCustom || "").trim();
+      const shortTag = isOther ? (customName.slice(0, 8).toUpperCase() || "KHÁC") :
+                       brand.includes("NIDEC") ? "NIDEC" :
                        brand.includes("JAPAN") ? "FEGL" :
                        brand.includes("TOYAMA") ? "TOYAMA" :
                        brand.includes("THAILAN") ? "THAI" : "KOREA";
-      const accent = brand.includes("NIDEC") ? "#15803D" : "#C8102E";
-      box.innerHTML = `<svg viewBox="0 0 60 46" xmlns="http://www.w3.org/2000/svg" width="60" height="46">
+      const accent = isOther ? "#0284C7" : (brand.includes("NIDEC") ? "#15803D" : "#C8102E");
+      const fallbackSvg = `<svg viewBox="0 0 60 46" xmlns="http://www.w3.org/2000/svg" width="60" height="46">
         <rect width="60" height="46" fill="#FFFFFF"/>
         <circle cx="22" cy="21" r="12" fill="#F3F4F6" stroke="${accent}" stroke-width="2.5"/>
         <circle cx="22" cy="21" r="4" fill="${accent}"/>
         <rect x="33" y="13" width="21" height="16" rx="2" fill="#374151"/>
-        <text x="30" y="42" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="${accent}">${shortTag}</text>
+        <text x="30" y="42" text-anchor="middle" font-family="Arial" font-size="7.2" font-weight="800" fill="${accent}">${escapeHtml(shortTag)}</text>
       </svg>`;
+
+      if (typeof renderMotorAssetHtml === "function" && !isOther) {
+        box.innerHTML = renderMotorAssetHtml(brand, state.motorModel, fallbackSvg);
+      } else {
+        box.innerHTML = fallbackSvg;
+      }
     }
 
     function getCadPalette(theme) {
@@ -4558,6 +4691,9 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
   const isLeftCwt = st.cwtPosition === "Phía bên Trái Cabin";
   const isRightCwt = st.cwtPosition === "Phía bên Phải Cabin";
   const isOffsetDoor = st.doorAlignment === "Cửa lệch tim so với cabin";
+  const isHomelift = st.elevatorRole === "Thang Homelift"
+    || st.pulleyPos === "Bố trí theo thang homelift"
+    || st.safetyGearPos === "Bố trí theo thang homelift";
 
   const cabExceed = cabW >= effW - 120 || cabD >= effD - 120;
   const doorWarn = st.doorCabinType === "CO" && (doorW < 600 || effW < (doorW * 2 + 100));
@@ -4594,60 +4730,110 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
   const hatchId = `cadHatch_${idSuffix}`;
   const n = v => Math.round(v * 100) / 100;
 
-  // Đối trọng + cặp ray dẫn hướng đối trọng
-  if (isLeftCwt) {
-    cx = ex + eW - cW - Math.max(7, 120 * scale);
-    cy = ey + eD - cD - frontGap;
-    const cwH = Math.min(cD * 0.78, eD * 0.64);
-    const cwY = cy + (cD - cwH) / 2;
-    const cwX = ex + 6;
-    const cwMidX = cwX + cwtThick / 2;
-    cwtRect = `
-      <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
-      <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
-      <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
-  } else if (isRightCwt) {
-    cx = ex + Math.max(7, 120 * scale);
-    cy = ey + eD - cD - frontGap;
-    const cwH = Math.min(cD * 0.78, eD * 0.64);
-    const cwY = cy + (cD - cwH) / 2;
-    const cwX = ex + eW - cwtThick - 6;
-    const cwMidX = cwX + cwtThick / 2;
-    cwtRect = `
-      <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
-      <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
-      <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
-  } else {
+  let cDDraw = cD;
+  let railsSvg = "";
+  if (isHomelift) {
+    // Bố trí Homelift: đối trọng giữa phía sau cabin, 2 rail đối trọng sát 2 tai ĐT,
+    // 2 rail cabin đặt lệch ra ngoài và sát vách sau cabin hơn, song song đối trọng
+    const rearClusterSpace = Math.max(30, 320 * scale);
     cx = ex + (eW - cW) / 2;
-    cy = ey + eD - cD - frontGap;
-    const cwW = Math.min(cW * 0.82, eW * 0.64);
-    const cwX = cx + (cW - cwW) / 2;
-    const cwY = ey + 6;
-    const cwMidY = cwY + cwtThick / 2;
-    cwtRect = `
-      <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwW)}" height="${n(cwtThick)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
-      <path d="M${n(cwX - 3)},${n(cwMidY - 3)} v6 M${n(cwX - 3)},${n(cwMidY)} h3 M${n(cwX + cwW + 3)},${n(cwMidY - 3)} v6 M${n(cwX + cwW)},${n(cwMidY)} h3" stroke="${p.rail}" stroke-width="1.4"/>
-      <text x="${n(cwX + cwW / 2)}" y="${n(cwMidY + 2.5)}" text-anchor="middle" font-size="7.2" fill="${p.cwtText}" font-weight="800">ĐỐI TRỌNG</text>`;
-  }
+    const maxCD = Math.max(24, eD - frontGap - rearClusterSpace);
+    cDDraw = Math.min(cD, maxCD);
+    cy = ey + eD - cDDraw - frontGap;
 
-  // Ray dẫn hướng cabin chữ T + bát kẹp về tường hố
-  const railY = cy + cD / 2;
-  const railLX = cx - 5;
-  const railRX = cx + cW + 5;
-  const railsSvg = `
-    <g stroke="${p.rail}" fill="none">
-      <!-- Bát kẹp ray trái/phải -->
-      ${!isLeftCwt ? `<line x1="${n(ex)}" y1="${n(railY)}" x2="${n(railLX)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
-      ${!isRightCwt ? `<line x1="${n(railRX)}" y1="${n(railY)}" x2="${n(ex + eW)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
-      <!-- Mặt cắt ray chữ T -->
-      <path d="M${n(railLX)},${n(railY - 5.5)} v11 M${n(railLX)},${n(railY)} h5" stroke-width="1.9"/>
-      <path d="M${n(railRX)},${n(railY - 5.5)} v11 M${n(railRX)},${n(railY)} h-5" stroke-width="1.9"/>
-    </g>`;
+    const cabCenterX = cx + cW / 2;
+    const cwW = Math.min(cW * 0.56, eW * 0.44);
+    const cwD = Math.max(9, Math.min(15, rearClusterSpace * 0.42));
+    const earW = 4.5;
+    const earH = cwD * 0.46;
+    const cwX = cabCenterX - cwW / 2;
+    const cwY = ey + Math.max(5, (rearClusterSpace - cwD) * 0.30);
+    const cwMidY = cwY + cwD / 2;
+
+    const xCwtRailL = cwX - earW - 3.5;
+    const xCwtRailR = cwX + cwW + earW + 3.5;
+    const yCarRail = Math.min(cy - 6, cwMidY + cwD * 0.45);
+    const carRailOffset = Math.max(10, Math.min(18, (eW - (cwW + earW * 2 + 16)) * 0.32));
+    const xCarRailL = Math.max(ex + 6, xCwtRailL - carRailOffset);
+    const xCarRailR = Math.min(ex + eW - 6, xCwtRailR + carRailOffset);
+
+    const cwtPath = `M${n(cwX)},${n(cwY)} h${n(cwW)} v${n((cwD - earH) / 2)} h${n(earW)} v${n(earH)} h${n(-earW)} v${n((cwD - earH) / 2)} h${n(-cwW)} v${n(-(cwD - earH) / 2)} h${n(-earW)} v${n(-earH)} h${n(earW)} Z`;
+
+    cwtRect = `
+      <path d="${cwtPath}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+      <text x="${n(cabCenterX)}" y="${n(cwMidY + 2.4)}" text-anchor="middle" font-size="6.4" fill="${p.cwtText}" font-weight="800">ĐỐI TRỌNG</text>
+      <!-- 2 rail đối trọng (sát 2 tai ĐT) -->
+      <g stroke="${p.cwtStroke}" fill="none" stroke-width="1.6">
+        <path d="M${n(xCwtRailL)},${n(cwMidY - 5)} v10 M${n(xCwtRailL)},${n(cwMidY)} h-5"/>
+        <path d="M${n(xCwtRailR)},${n(cwMidY - 5)} v10 M${n(xCwtRailR)},${n(cwMidY)} h5"/>
+      </g>`;
+
+    railsSvg = `
+      <!-- 2 rail cabin phía sau cabin, song song đối trọng (không đặt ở 2 hông) -->
+      <g stroke="${p.rail}" fill="none">
+        <line x1="${n(xCarRailL)}" y1="${n(ey)}" x2="${n(xCarRailL)}" y2="${n(yCarRail - 5.5)}" stroke-width="0.9" opacity="0.7"/>
+        <line x1="${n(xCarRailR)}" y1="${n(ey)}" x2="${n(xCarRailR)}" y2="${n(yCarRail - 5.5)}" stroke-width="0.9" opacity="0.7"/>
+        <line x1="${n(xCarRailL)}" y1="${n(yCarRail)}" x2="${n(cx + 12)}" y2="${n(cy)}" stroke-width="0.75" stroke-dasharray="2,2" opacity="0.6"/>
+        <line x1="${n(xCarRailR)}" y1="${n(yCarRail)}" x2="${n(cx + cW - 12)}" y2="${n(cy)}" stroke-width="0.75" stroke-dasharray="2,2" opacity="0.6"/>
+        <path d="M${n(xCarRailL)},${n(yCarRail - 5.5)} v11 M${n(xCarRailL)},${n(yCarRail)} h5" stroke-width="1.9"/>
+        <path d="M${n(xCarRailR)},${n(yCarRail - 5.5)} v11 M${n(xCarRailR)},${n(yCarRail)} h-5" stroke-width="1.9"/>
+      </g>`;
+  } else {
+    // Đối trọng + cặp ray dẫn hướng đối trọng (giữ nguyên cho thang tiêu chuẩn)
+    if (isLeftCwt) {
+      cx = ex + eW - cW - Math.max(7, 120 * scale);
+      cy = ey + eD - cD - frontGap;
+      const cwH = Math.min(cD * 0.78, eD * 0.64);
+      const cwY = cy + (cD - cwH) / 2;
+      const cwX = ex + 6;
+      const cwMidX = cwX + cwtThick / 2;
+      cwtRect = `
+        <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+        <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
+        <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
+    } else if (isRightCwt) {
+      cx = ex + Math.max(7, 120 * scale);
+      cy = ey + eD - cD - frontGap;
+      const cwH = Math.min(cD * 0.78, eD * 0.64);
+      const cwY = cy + (cD - cwH) / 2;
+      const cwX = ex + eW - cwtThick - 6;
+      const cwMidX = cwX + cwtThick / 2;
+      cwtRect = `
+        <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+        <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
+        <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
+    } else {
+      cx = ex + (eW - cW) / 2;
+      cy = ey + eD - cD - frontGap;
+      const cwW = Math.min(cW * 0.82, eW * 0.64);
+      const cwX = cx + (cW - cwW) / 2;
+      const cwY = ey + 6;
+      const cwMidY = cwY + cwtThick / 2;
+      cwtRect = `
+        <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwW)}" height="${n(cwtThick)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+        <path d="M${n(cwX - 3)},${n(cwMidY - 3)} v6 M${n(cwX - 3)},${n(cwMidY)} h3 M${n(cwX + cwW + 3)},${n(cwMidY - 3)} v6 M${n(cwX + cwW)},${n(cwMidY)} h3" stroke="${p.rail}" stroke-width="1.4"/>
+        <text x="${n(cwX + cwW / 2)}" y="${n(cwMidY + 2.5)}" text-anchor="middle" font-size="7.2" fill="${p.cwtText}" font-weight="800">ĐỐI TRỌNG</text>`;
+    }
+
+    // Ray dẫn hướng cabin chữ T + bát kẹp về tường hố
+    const railY = cy + cD / 2;
+    const railLX = cx - 5;
+    const railRX = cx + cW + 5;
+    railsSvg = `
+      <g stroke="${p.rail}" fill="none">
+        <!-- Bát kẹp ray trái/phải -->
+        ${!isLeftCwt ? `<line x1="${n(ex)}" y1="${n(railY)}" x2="${n(railLX)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
+        ${!isRightCwt ? `<line x1="${n(railRX)}" y1="${n(railY)}" x2="${n(ex + eW)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
+        <!-- Mặt cắt ray chữ T -->
+        <path d="M${n(railLX)},${n(railY - 5.5)} v11 M${n(railLX)},${n(railY)} h5" stroke-width="1.9"/>
+        <path d="M${n(railRX)},${n(railY - 5.5)} v11 M${n(railRX)},${n(railY)} h-5" stroke-width="1.9"/>
+      </g>`;
+  }
 
   // Hệ cửa cabin + cửa tầng + mũi tên hướng mở cửa
   const dW = Math.min(cW - 6, doorW * scale);
   const dx = isOffsetDoor ? (cx + 8) : (cx + (cW - dW) / 2);
-  const dy = cy + cD;
+  const dy = cy + cDDraw;
   const yLanding = sy + sD;
   const doorColor = doorWarn ? "#DC2626" : p.doorOk;
   const dMidX = dx + dW / 2;
@@ -4689,7 +4875,7 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
 
   // Trục tim (Centerline CL) đi qua tâm cabin
   const cabCx = cx + cW / 2;
-  const cabCy = cy + cD / 2;
+  const cabCy = cy + cDDraw / 2;
   const centerLinesSvg = `
     <g stroke="${p.dim}" stroke-width="0.65" stroke-dasharray="8,3,1.5,3" opacity="0.55">
       <line x1="${n(cabCx)}" y1="${n(sy - 12)}" x2="${n(cabCx)}" y2="${n(sy + sD + 12)}"/>
@@ -4726,13 +4912,13 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
     ${railsSvg}
 
     <!-- Cabin 2 lớp vách + tay vịn vách sau -->
-    <rect x="${n(cx)}" y="${n(cy)}" width="${n(cW)}" height="${n(cD)}" fill="${p.cabFill}" stroke="${cabStroke}" stroke-width="1.6"/>
-    <rect x="${n(cx + 3)}" y="${n(cy + 3)}" width="${n(Math.max(4, cW - 6))}" height="${n(Math.max(4, cD - 6))}" fill="none" stroke="${cabStroke}" stroke-width="0.65" opacity="0.6"/>
+    <rect x="${n(cx)}" y="${n(cy)}" width="${n(cW)}" height="${n(cDDraw)}" fill="${p.cabFill}" stroke="${cabStroke}" stroke-width="1.6"/>
+    <rect x="${n(cx + 3)}" y="${n(cy + 3)}" width="${n(Math.max(4, cW - 6))}" height="${n(Math.max(4, cDDraw - 6))}" fill="none" stroke="${cabStroke}" stroke-width="0.65" opacity="0.6"/>
     <!-- Tay vịn vách sau -->
     <line x1="${n(cx + 8)}" y1="${n(cy + 6.5)}" x2="${n(cx + cW - 8)}" y2="${n(cy + 6.5)}" stroke="${cabStroke}" stroke-width="1.1" opacity="0.55"/>
     <!-- Đường chéo tâm cabin -->
-    <line x1="${n(cx + 3)}" y1="${n(cy + 3)}" x2="${n(cx + cW - 3)}" y2="${n(cy + cD - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
-    <line x1="${n(cx + cW - 3)}" y1="${n(cy + 3)}" x2="${n(cx + 3)}" y2="${n(cy + cD - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
+    <line x1="${n(cx + 3)}" y1="${n(cy + 3)}" x2="${n(cx + cW - 3)}" y2="${n(cy + cDDraw - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
+    <line x1="${n(cx + cW - 3)}" y1="${n(cy + 3)}" x2="${n(cx + 3)}" y2="${n(cy + cDDraw - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
 
     <text x="${n(cabCx)}" y="${n(cabCy - 2)}" text-anchor="middle" font-size="9" font-weight="800" fill="${p.cabText}">CABIN</text>
     <text x="${n(cabCx)}" y="${n(cabCy + 9.5)}" text-anchor="middle" font-size="8.4" font-weight="700" fill="${p.cabSub}">${cabW}×${cabD}</text>
@@ -4759,7 +4945,7 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
       <text x="26" y="69.5" fill="${p.cabSub}">Cabin: <tspan font-weight="700">${cabW}×${cabD}</tspan></text>
 
       <rect x="10" y="79" width="10" height="10" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.2"/>
-      <text x="26" y="87.5" fill="${p.cwtText}">ĐT: ${isLeftCwt ? "Bên trái" : (isRightCwt ? "Bên phải" : "Phía sau")}</text>
+      <text x="26" y="87.5" fill="${p.cwtText}">ĐT: ${isHomelift ? "Sau (Homelift, rail // ĐT)" : (isLeftCwt ? "Bên trái" : (isRightCwt ? "Bên phải" : "Phía sau"))}</text>
 
       <line x1="10" y1="102" x2="20" y2="102" stroke="${doorColor}" stroke-width="2.8"/>
       <text x="26" y="105.5" fill="${doorColor}">Cửa: <tspan font-weight="700">${doorW} (${safeDoorType})</tspan></text>
@@ -5076,7 +5262,7 @@ function renderCadPlan() {
   const isRightCwt = state.cwtPosition === "Phía bên Phải Cabin";
   if (meta) {
     meta.textContent = cadMode === "plan"
-      ? `${steel ? "Khung thép" : "Hố BT"} · ĐT: ${isLeftCwt ? "Trái" : (isRightCwt ? "Phải" : "Sau")} · Cửa ${state.doorCabinType || "CO"}`
+      ? `${steel ? "Khung thép" : "Hố BT"} · ĐT: ${(state.elevatorRole === "Thang Homelift" || state.pulleyPos === "Bố trí theo thang homelift" || state.safetyGearPos === "Bố trí theo thang homelift") ? "Sau (Homelift)" : (isLeftCwt ? "Trái" : (isRightCwt ? "Phải" : "Sau"))} · Cửa ${state.doorCabinType || "CO"}`
       : `${state.machineRoom === "Thang không phòng máy" ? "MRL" : "MR"} · ${state.floors}F · PIT ${state.pitDepth} / OH ${state.ohHeight}`;
   }
 
@@ -5336,7 +5522,7 @@ function openCadZoomModal() {
         { label: "Chiều cao OH", get: o => `${o.ohHeight} mm` },
         { label: "Dầm máy / Phòng máy", get: o => o.machineRoom === "Thang không phòng máy" ? `Dầm ${o.beamHeight} mm (${o.beamLayout})` : `Phòng máy ${o.roomHeight} mm` },
         { label: "Độ sâu Hố PIT", get: o => `${o.pitDepth} mm` },
-        { label: "Động cơ — Công suất", get: o => `${o.motorBrand} ${o.motorModel} (${o.motorPower} kW)` },
+        { label: "Động cơ — Công suất", get: o => `${o.motorBrand === "Loại khác" ? (o.motorBrandCustom || "Loại khác") : o.motorBrand} ${o.motorModel} (${o.motorPower} kW)` },
         { label: "Biến tần / Cáp tải", get: o => `${o.inverterPower} kW · ${o.ropeStrands}×Ø${o.ropeDiameter} (${o.ropeLength}m)` },
         { label: "Rail Cabin / Đối trọng", get: o => `${o.railCabinType} (SL ${o.railCabinQty}) / ${o.railCwtType} (SL ${o.railCwtQty})` },
         { label: "Model Carbin", get: o => o.cabinModelMode === "Chọn theo mẫu" ? o.cabinModel : "Kinh doanh chỉ định" },
@@ -5389,7 +5575,9 @@ function openCadZoomModal() {
           const cp = document.getElementById("zoomCaption");
           if (ov && st && cp) {
             st.className = "zoom-stage " + stageClass;
-            st.innerHTML = sampleThumbSvg(code, kind);
+            st.innerHTML = (typeof renderModelThumb === "function")
+              ? renderModelThumb(code, kind, { eager: true })
+              : sampleThumbSvg(code, kind);
             cp.textContent = code;
             ov.classList.add("show");
           }
@@ -5526,16 +5714,15 @@ function openCadZoomModal() {
           }
         }
       }
-      if (["loadKg", "speed", "motorBrand"].includes(key)) {
+      if (["loadKg", "speed"].includes(key)) {
         applyCatalogSuggestion(false);
       }
-      if (["loadKg", "speed", "motorBrand"].includes(key)) {
-              applyCatalogSuggestion(false);
-            }
-
-            if (key === "motorModel") {
-              onMotorModelSelected();
-            }
+      if (key === "motorBrand" && state.motorBrand !== "Loại khác") {
+        applyCatalogSuggestion(false);
+      }
+      if (key === "motorModel") {
+        onMotorModelSelected();
+      }
 
       if (["ohHeight", "pitDepth", "ropeStrands", "tractionRatio"].includes(key)) {
         recalcRopeLength(false);
@@ -5622,7 +5809,7 @@ function openCadZoomModal() {
         const card = document.createElement("div");
         card.className = "visual-item" + (code === activeVal ? " active" : "");
         card.innerHTML = `
-          <div class="visual-thumb ${ratioClass}">${sampleThumbSvg(code, kind)}</div>
+          <div class="visual-thumb ${ratioClass}">${typeof renderModelThumb === "function" ? renderModelThumb(code, kind) : sampleThumbSvg(code, kind)}</div>
           <div class="visual-name" title="${code}">${code}</div>
         `;
         card.addEventListener("click", () => onPick(code));
@@ -5758,12 +5945,11 @@ function openCadZoomModal() {
         `;
       }
 
-// Motor & Comp chain
-      renderMotorThumb();
-      updateMotorModelDatalist();
-
       // Motor & Comp chain
       renderMotorThumb();
+      updateMotorModelDatalist();
+      if (typeof updateMotorAutoLock === "function") updateMotorAutoLock();
+      if (typeof updateRailSpeedHint === "function") updateRailSpeedHint();
       renderCadPlan();
       const noChain = state.compChainUse === "Không sử dụng";
       const ct = document.getElementById("inpChainType");
@@ -5779,7 +5965,9 @@ function openCadZoomModal() {
       if (heroThumb && heroName) {
         if (isPickMode) {
           heroThumb.style.display = "block";
-          heroThumb.innerHTML = sampleThumbSvg(state.cabinModel || "FJA-C03-TC", "cabin");
+          heroThumb.innerHTML = (typeof renderModelThumb === "function")
+            ? renderModelThumb(state.cabinModel || "FJA-C03-TC", "cabin", { eager: true })
+            : sampleThumbSvg(state.cabinModel || "FJA-C03-TC", "cabin");
           heroName.textContent = state.cabinModel || "FJA-C03-TC";
           // Re-bind zoom on hero thumb cleanly by cloning
           const clone = heroThumb.cloneNode(true);
@@ -5929,7 +6117,7 @@ function openCadZoomModal() {
       t2.pulleyPos = "Bố trí theo thang homelift";
       autoGenerateElevatorCode(t2);
       return [
-        { name: "Nhà phố 450kg MRL — Hố bê tông (5 tầng)", data: t1 },
+        { name: "Thang tải khách 450kg MRL — Hố BT tường gạch 1600×1600 (5 tầng)", data: t1 },
         { name: "Biệt thự Homelift 350kg — Khung thép (5 tầng)", data: t2 }
       ];
     }
@@ -5951,7 +6139,7 @@ function openCadZoomModal() {
       const list = loadTemplatesList();
       const inp = document.getElementById("inpTplName");
       const info = document.getElementById("tplCountInfo");
-      if (inp) inp.value = `${state.projectType} ${state.loadKg}kg ${state.machineRoom === "Thang không phòng máy" ? "MRL" : "MR"} (${state.floors}F)`;
+      if (inp) inp.value = `${(state.projectType || "").trim() || "Phương án"} ${state.loadKg}kg ${state.machineRoom === "Thang không phòng máy" ? "MRL" : "MR"} (${state.floors}F)`;
       if (info) info.textContent = `Hiện có ${list.length}/8 mẫu đã lưu. Nếu đủ 8 mẫu, cần xóa bớt trước khi lưu thêm.`;
       openModal("saveTplModal");
     }
@@ -6445,7 +6633,8 @@ function openCadZoomModal() {
       p1Rows += tr("Độ sâu Hố Pít (hoàn thiện)", `PIT = <b>${st.pitDepth}</b> (mm)${tri(wPit)}`);
       p1Rows += tr("Cao độ các tầng", `<b>${escapeHtml(formatGroupedFloorHeights(st))}</b>`);
 
-      p1Rows += tr("Loại Động Cơ - Mã Hiệu - Công suất", `Type: <b>${escapeHtml(st.motorBrand)}</b> &nbsp;|&nbsp; Model: <b>${escapeHtml(st.motorModel)}</b> &nbsp;|&nbsp; Power = <b>${st.motorPower}</b> (kW)`);
+      const displayMotorBrand = st.motorBrand === "Loại khác" ? (st.motorBrandCustom || "Loại khác") : st.motorBrand;
+      p1Rows += tr("Loại Động Cơ - Mã Hiệu - Công suất", `Type: <b>${escapeHtml(displayMotorBrand)}</b> &nbsp;|&nbsp; Model: <b>${escapeHtml(st.motorModel)}</b> &nbsp;|&nbsp; Power = <b>${st.motorPower}</b> (kW)`);
       p1Rows += tr("Tủ điều khiển - Công suất biến tần", `${escapeHtml(st.controllerType)} &nbsp;|&nbsp; Công suất biến tần = <b>${st.inverterPower}</b> (kW)`);
       p1Rows += tr("Loại cáp tải - Tổng số mét cáp", `Cáp tải: <b>${st.ropeStrands} × Ø${st.ropeDiameter}</b> (mm) &nbsp;|&nbsp; Tổng số mét cáp = <b>${st.ropeLength}</b> (mét)`);
       const chainVal = st.compChainUse === "Không sử dụng"
@@ -6722,7 +6911,7 @@ function openCadZoomModal() {
         const card = document.createElement("div");
         card.className = "visual-item" + (code === state.cabinModel ? " active" : "");
         card.innerHTML = `
-          <div class="visual-thumb ratio-9-16">${sampleThumbSvg(code, "cabin")}</div>
+          <div class="visual-thumb ratio-9-16">${typeof renderModelThumb === "function" ? renderModelThumb(code, "cabin") : sampleThumbSvg(code, "cabin")}</div>
           <div class="visual-name">${code}</div>
         `;
         card.addEventListener("click", () => {
@@ -6870,6 +7059,7 @@ function openCadZoomModal() {
     inp.dataset.pickerBound = "1";
 
     inp.addEventListener("focus", () => {
+      if (typeof state !== "undefined" && state.motorBrand === "Loại khác") return;
       if (inp.value.trim() !== "") {
         inp.dataset.prevModel = inp.value;
         inp.value = "";
@@ -6952,6 +7142,52 @@ function initPinnedTopStack() {
         if (dd) dd.classList.remove("open");
       };
     }
+
+    function updateMotorAutoLock() {
+      const brandSel = document.getElementById("selMotorBrand");
+      const customInp = document.getElementById("inpMotorBrandCustom");
+      const modelInp = document.getElementById("inpMotorModel");
+      if (!brandSel) return;
+
+      const isOther = brandSel.value === "Loại khác";
+      if (customInp) customInp.style.display = isOther ? "block" : "none";
+
+      if (modelInp) {
+        if (isOther) {
+          modelInp.removeAttribute("list");
+          modelInp.placeholder = "Nhập mã hiệu động cơ tùy chỉnh...";
+        } else {
+          modelInp.setAttribute("list", "motorModelList");
+          modelInp.placeholder = "Mã hiệu động cơ (VD: WJC-450-100)";
+        }
+      }
+
+      // Hãng có sẵn: làm mờ + readonly các trường tự tính (giá trị vẫn lưu & in bình thường)
+      // "Loại khác": mở nhập tay toàn bộ; công thức tổng mét cáp vẫn chạy như cũ
+      const autoSelectors = [
+        '[data-bind="motorPower"]',
+        '[data-bind="controllerType"]',
+        '[data-bind="inverterPower"]',
+        '[data-bind="ropeStrands"]',
+        '[data-bind="ropeDiameter"]',
+        '[data-bind="ropeLength"]'
+      ];
+      autoSelectors.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.readOnly = !isOther;
+        el.classList.toggle("auto-locked", !isOther);
+        if (!isOther) el.setAttribute("tabindex", "-1");
+        else el.removeAttribute("tabindex");
+      });
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.id === "selMotorBrand") updateMotorAutoLock();
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(updateMotorAutoLock, 0);
+    });
   </script>
 </body>
 </html>

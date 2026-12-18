@@ -223,7 +223,7 @@
         { label: "Chiều cao OH", get: o => `${o.ohHeight} mm` },
         { label: "Dầm máy / Phòng máy", get: o => o.machineRoom === "Thang không phòng máy" ? `Dầm ${o.beamHeight} mm (${o.beamLayout})` : `Phòng máy ${o.roomHeight} mm` },
         { label: "Độ sâu Hố PIT", get: o => `${o.pitDepth} mm` },
-        { label: "Động cơ — Công suất", get: o => `${o.motorBrand} ${o.motorModel} (${o.motorPower} kW)` },
+        { label: "Động cơ — Công suất", get: o => `${o.motorBrand === "Loại khác" ? (o.motorBrandCustom || "Loại khác") : o.motorBrand} ${o.motorModel} (${o.motorPower} kW)` },
         { label: "Biến tần / Cáp tải", get: o => `${o.inverterPower} kW · ${o.ropeStrands}×Ø${o.ropeDiameter} (${o.ropeLength}m)` },
         { label: "Rail Cabin / Đối trọng", get: o => `${o.railCabinType} (SL ${o.railCabinQty}) / ${o.railCwtType} (SL ${o.railCwtQty})` },
         { label: "Model Carbin", get: o => o.cabinModelMode === "Chọn theo mẫu" ? o.cabinModel : "Kinh doanh chỉ định" },

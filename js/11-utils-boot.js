@@ -22,7 +22,7 @@
         const card = document.createElement("div");
         card.className = "visual-item" + (code === state.cabinModel ? " active" : "");
         card.innerHTML = `
-          <div class="visual-thumb ratio-9-16">${sampleThumbSvg(code, "cabin")}</div>
+          <div class="visual-thumb ratio-9-16">${typeof renderModelThumb === "function" ? renderModelThumb(code, "cabin") : sampleThumbSvg(code, "cabin")}</div>
           <div class="visual-name">${code}</div>
         `;
         card.addEventListener("click", () => {
@@ -170,6 +170,7 @@
     inp.dataset.pickerBound = "1";
 
     inp.addEventListener("focus", () => {
+      if (typeof state !== "undefined" && state.motorBrand === "Loại khác") return;
       if (inp.value.trim() !== "") {
         inp.dataset.prevModel = inp.value;
         inp.value = "";
@@ -252,3 +253,49 @@ function initPinnedTopStack() {
         if (dd) dd.classList.remove("open");
       };
     }
+
+    function updateMotorAutoLock() {
+      const brandSel = document.getElementById("selMotorBrand");
+      const customInp = document.getElementById("inpMotorBrandCustom");
+      const modelInp = document.getElementById("inpMotorModel");
+      if (!brandSel) return;
+
+      const isOther = brandSel.value === "Loại khác";
+      if (customInp) customInp.style.display = isOther ? "block" : "none";
+
+      if (modelInp) {
+        if (isOther) {
+          modelInp.removeAttribute("list");
+          modelInp.placeholder = "Nhập mã hiệu động cơ tùy chỉnh...";
+        } else {
+          modelInp.setAttribute("list", "motorModelList");
+          modelInp.placeholder = "Mã hiệu động cơ (VD: WJC-450-100)";
+        }
+      }
+
+      // Hãng có sẵn: làm mờ + readonly các trường tự tính (giá trị vẫn lưu & in bình thường)
+      // "Loại khác": mở nhập tay toàn bộ; công thức tổng mét cáp vẫn chạy như cũ
+      const autoSelectors = [
+        '[data-bind="motorPower"]',
+        '[data-bind="controllerType"]',
+        '[data-bind="inverterPower"]',
+        '[data-bind="ropeStrands"]',
+        '[data-bind="ropeDiameter"]',
+        '[data-bind="ropeLength"]'
+      ];
+      autoSelectors.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.readOnly = !isOther;
+        el.classList.toggle("auto-locked", !isOther);
+        if (!isOther) el.setAttribute("tabindex", "-1");
+        else el.removeAttribute("tabindex");
+      });
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.id === "selMotorBrand") updateMotorAutoLock();
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(updateMotorAutoLock, 0);
+    });

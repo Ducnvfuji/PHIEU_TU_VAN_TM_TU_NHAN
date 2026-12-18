@@ -58,6 +58,9 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
   const isLeftCwt = st.cwtPosition === "Phía bên Trái Cabin";
   const isRightCwt = st.cwtPosition === "Phía bên Phải Cabin";
   const isOffsetDoor = st.doorAlignment === "Cửa lệch tim so với cabin";
+  const isHomelift = st.elevatorRole === "Thang Homelift"
+    || st.pulleyPos === "Bố trí theo thang homelift"
+    || st.safetyGearPos === "Bố trí theo thang homelift";
 
   const cabExceed = cabW >= effW - 120 || cabD >= effD - 120;
   const doorWarn = st.doorCabinType === "CO" && (doorW < 600 || effW < (doorW * 2 + 100));
@@ -94,60 +97,110 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
   const hatchId = `cadHatch_${idSuffix}`;
   const n = v => Math.round(v * 100) / 100;
 
-  // Đối trọng + cặp ray dẫn hướng đối trọng
-  if (isLeftCwt) {
-    cx = ex + eW - cW - Math.max(7, 120 * scale);
-    cy = ey + eD - cD - frontGap;
-    const cwH = Math.min(cD * 0.78, eD * 0.64);
-    const cwY = cy + (cD - cwH) / 2;
-    const cwX = ex + 6;
-    const cwMidX = cwX + cwtThick / 2;
-    cwtRect = `
-      <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
-      <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
-      <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
-  } else if (isRightCwt) {
-    cx = ex + Math.max(7, 120 * scale);
-    cy = ey + eD - cD - frontGap;
-    const cwH = Math.min(cD * 0.78, eD * 0.64);
-    const cwY = cy + (cD - cwH) / 2;
-    const cwX = ex + eW - cwtThick - 6;
-    const cwMidX = cwX + cwtThick / 2;
-    cwtRect = `
-      <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
-      <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
-      <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
-  } else {
+  let cDDraw = cD;
+  let railsSvg = "";
+  if (isHomelift) {
+    // Bố trí Homelift: đối trọng giữa phía sau cabin, 2 rail đối trọng sát 2 tai ĐT,
+    // 2 rail cabin đặt lệch ra ngoài và sát vách sau cabin hơn, song song đối trọng
+    const rearClusterSpace = Math.max(30, 320 * scale);
     cx = ex + (eW - cW) / 2;
-    cy = ey + eD - cD - frontGap;
-    const cwW = Math.min(cW * 0.82, eW * 0.64);
-    const cwX = cx + (cW - cwW) / 2;
-    const cwY = ey + 6;
-    const cwMidY = cwY + cwtThick / 2;
-    cwtRect = `
-      <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwW)}" height="${n(cwtThick)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
-      <path d="M${n(cwX - 3)},${n(cwMidY - 3)} v6 M${n(cwX - 3)},${n(cwMidY)} h3 M${n(cwX + cwW + 3)},${n(cwMidY - 3)} v6 M${n(cwX + cwW)},${n(cwMidY)} h3" stroke="${p.rail}" stroke-width="1.4"/>
-      <text x="${n(cwX + cwW / 2)}" y="${n(cwMidY + 2.5)}" text-anchor="middle" font-size="7.2" fill="${p.cwtText}" font-weight="800">ĐỐI TRỌNG</text>`;
-  }
+    const maxCD = Math.max(24, eD - frontGap - rearClusterSpace);
+    cDDraw = Math.min(cD, maxCD);
+    cy = ey + eD - cDDraw - frontGap;
 
-  // Ray dẫn hướng cabin chữ T + bát kẹp về tường hố
-  const railY = cy + cD / 2;
-  const railLX = cx - 5;
-  const railRX = cx + cW + 5;
-  const railsSvg = `
-    <g stroke="${p.rail}" fill="none">
-      <!-- Bát kẹp ray trái/phải -->
-      ${!isLeftCwt ? `<line x1="${n(ex)}" y1="${n(railY)}" x2="${n(railLX)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
-      ${!isRightCwt ? `<line x1="${n(railRX)}" y1="${n(railY)}" x2="${n(ex + eW)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
-      <!-- Mặt cắt ray chữ T -->
-      <path d="M${n(railLX)},${n(railY - 5.5)} v11 M${n(railLX)},${n(railY)} h5" stroke-width="1.9"/>
-      <path d="M${n(railRX)},${n(railY - 5.5)} v11 M${n(railRX)},${n(railY)} h-5" stroke-width="1.9"/>
-    </g>`;
+    const cabCenterX = cx + cW / 2;
+    const cwW = Math.min(cW * 0.56, eW * 0.44);
+    const cwD = Math.max(9, Math.min(15, rearClusterSpace * 0.42));
+    const earW = 4.5;
+    const earH = cwD * 0.46;
+    const cwX = cabCenterX - cwW / 2;
+    const cwY = ey + Math.max(5, (rearClusterSpace - cwD) * 0.30);
+    const cwMidY = cwY + cwD / 2;
+
+    const xCwtRailL = cwX - earW - 3.5;
+    const xCwtRailR = cwX + cwW + earW + 3.5;
+    const yCarRail = Math.min(cy - 6, cwMidY + cwD * 0.45);
+    const carRailOffset = Math.max(10, Math.min(18, (eW - (cwW + earW * 2 + 16)) * 0.32));
+    const xCarRailL = Math.max(ex + 6, xCwtRailL - carRailOffset);
+    const xCarRailR = Math.min(ex + eW - 6, xCwtRailR + carRailOffset);
+
+    const cwtPath = `M${n(cwX)},${n(cwY)} h${n(cwW)} v${n((cwD - earH) / 2)} h${n(earW)} v${n(earH)} h${n(-earW)} v${n((cwD - earH) / 2)} h${n(-cwW)} v${n(-(cwD - earH) / 2)} h${n(-earW)} v${n(-earH)} h${n(earW)} Z`;
+
+    cwtRect = `
+      <path d="${cwtPath}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+      <text x="${n(cabCenterX)}" y="${n(cwMidY + 2.4)}" text-anchor="middle" font-size="6.4" fill="${p.cwtText}" font-weight="800">ĐỐI TRỌNG</text>
+      <!-- 2 rail đối trọng (sát 2 tai ĐT) -->
+      <g stroke="${p.cwtStroke}" fill="none" stroke-width="1.6">
+        <path d="M${n(xCwtRailL)},${n(cwMidY - 5)} v10 M${n(xCwtRailL)},${n(cwMidY)} h-5"/>
+        <path d="M${n(xCwtRailR)},${n(cwMidY - 5)} v10 M${n(xCwtRailR)},${n(cwMidY)} h5"/>
+      </g>`;
+
+    railsSvg = `
+      <!-- 2 rail cabin phía sau cabin, song song đối trọng (không đặt ở 2 hông) -->
+      <g stroke="${p.rail}" fill="none">
+        <line x1="${n(xCarRailL)}" y1="${n(ey)}" x2="${n(xCarRailL)}" y2="${n(yCarRail - 5.5)}" stroke-width="0.9" opacity="0.7"/>
+        <line x1="${n(xCarRailR)}" y1="${n(ey)}" x2="${n(xCarRailR)}" y2="${n(yCarRail - 5.5)}" stroke-width="0.9" opacity="0.7"/>
+        <line x1="${n(xCarRailL)}" y1="${n(yCarRail)}" x2="${n(cx + 12)}" y2="${n(cy)}" stroke-width="0.75" stroke-dasharray="2,2" opacity="0.6"/>
+        <line x1="${n(xCarRailR)}" y1="${n(yCarRail)}" x2="${n(cx + cW - 12)}" y2="${n(cy)}" stroke-width="0.75" stroke-dasharray="2,2" opacity="0.6"/>
+        <path d="M${n(xCarRailL)},${n(yCarRail - 5.5)} v11 M${n(xCarRailL)},${n(yCarRail)} h5" stroke-width="1.9"/>
+        <path d="M${n(xCarRailR)},${n(yCarRail - 5.5)} v11 M${n(xCarRailR)},${n(yCarRail)} h-5" stroke-width="1.9"/>
+      </g>`;
+  } else {
+    // Đối trọng + cặp ray dẫn hướng đối trọng (giữ nguyên cho thang tiêu chuẩn)
+    if (isLeftCwt) {
+      cx = ex + eW - cW - Math.max(7, 120 * scale);
+      cy = ey + eD - cD - frontGap;
+      const cwH = Math.min(cD * 0.78, eD * 0.64);
+      const cwY = cy + (cD - cwH) / 2;
+      const cwX = ex + 6;
+      const cwMidX = cwX + cwtThick / 2;
+      cwtRect = `
+        <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+        <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
+        <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
+    } else if (isRightCwt) {
+      cx = ex + Math.max(7, 120 * scale);
+      cy = ey + eD - cD - frontGap;
+      const cwH = Math.min(cD * 0.78, eD * 0.64);
+      const cwY = cy + (cD - cwH) / 2;
+      const cwX = ex + eW - cwtThick - 6;
+      const cwMidX = cwX + cwtThick / 2;
+      cwtRect = `
+        <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwtThick)}" height="${n(cwH)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+        <path d="M${n(cwMidX - 3)},${n(cwY - 3)} h6 M${n(cwMidX)},${n(cwY - 3)} v3 M${n(cwMidX - 3)},${n(cwY + cwH + 3)} h6 M${n(cwMidX)},${n(cwY + cwH)} v3" stroke="${p.rail}" stroke-width="1.4"/>
+        <text x="${n(cwMidX)}" y="${n(cwY + cwH / 2 + 2.5)}" text-anchor="middle" font-size="7" fill="${p.cwtText}" font-weight="800">ĐT</text>`;
+    } else {
+      cx = ex + (eW - cW) / 2;
+      cy = ey + eD - cD - frontGap;
+      const cwW = Math.min(cW * 0.82, eW * 0.64);
+      const cwX = cx + (cW - cwW) / 2;
+      const cwY = ey + 6;
+      const cwMidY = cwY + cwtThick / 2;
+      cwtRect = `
+        <rect x="${n(cwX)}" y="${n(cwY)}" width="${n(cwW)}" height="${n(cwtThick)}" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.3"/>
+        <path d="M${n(cwX - 3)},${n(cwMidY - 3)} v6 M${n(cwX - 3)},${n(cwMidY)} h3 M${n(cwX + cwW + 3)},${n(cwMidY - 3)} v6 M${n(cwX + cwW)},${n(cwMidY)} h3" stroke="${p.rail}" stroke-width="1.4"/>
+        <text x="${n(cwX + cwW / 2)}" y="${n(cwMidY + 2.5)}" text-anchor="middle" font-size="7.2" fill="${p.cwtText}" font-weight="800">ĐỐI TRỌNG</text>`;
+    }
+
+    // Ray dẫn hướng cabin chữ T + bát kẹp về tường hố
+    const railY = cy + cD / 2;
+    const railLX = cx - 5;
+    const railRX = cx + cW + 5;
+    railsSvg = `
+      <g stroke="${p.rail}" fill="none">
+        <!-- Bát kẹp ray trái/phải -->
+        ${!isLeftCwt ? `<line x1="${n(ex)}" y1="${n(railY)}" x2="${n(railLX)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
+        ${!isRightCwt ? `<line x1="${n(railRX)}" y1="${n(railY)}" x2="${n(ex + eW)}" y2="${n(railY)}" stroke-width="0.9" opacity="0.7"/>` : ""}
+        <!-- Mặt cắt ray chữ T -->
+        <path d="M${n(railLX)},${n(railY - 5.5)} v11 M${n(railLX)},${n(railY)} h5" stroke-width="1.9"/>
+        <path d="M${n(railRX)},${n(railY - 5.5)} v11 M${n(railRX)},${n(railY)} h-5" stroke-width="1.9"/>
+      </g>`;
+  }
 
   // Hệ cửa cabin + cửa tầng + mũi tên hướng mở cửa
   const dW = Math.min(cW - 6, doorW * scale);
   const dx = isOffsetDoor ? (cx + 8) : (cx + (cW - dW) / 2);
-  const dy = cy + cD;
+  const dy = cy + cDDraw;
   const yLanding = sy + sD;
   const doorColor = doorWarn ? "#DC2626" : p.doorOk;
   const dMidX = dx + dW / 2;
@@ -189,7 +242,7 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
 
   // Trục tim (Centerline CL) đi qua tâm cabin
   const cabCx = cx + cW / 2;
-  const cabCy = cy + cD / 2;
+  const cabCy = cy + cDDraw / 2;
   const centerLinesSvg = `
     <g stroke="${p.dim}" stroke-width="0.65" stroke-dasharray="8,3,1.5,3" opacity="0.55">
       <line x1="${n(cabCx)}" y1="${n(sy - 12)}" x2="${n(cabCx)}" y2="${n(sy + sD + 12)}"/>
@@ -226,13 +279,13 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
     ${railsSvg}
 
     <!-- Cabin 2 lớp vách + tay vịn vách sau -->
-    <rect x="${n(cx)}" y="${n(cy)}" width="${n(cW)}" height="${n(cD)}" fill="${p.cabFill}" stroke="${cabStroke}" stroke-width="1.6"/>
-    <rect x="${n(cx + 3)}" y="${n(cy + 3)}" width="${n(Math.max(4, cW - 6))}" height="${n(Math.max(4, cD - 6))}" fill="none" stroke="${cabStroke}" stroke-width="0.65" opacity="0.6"/>
+    <rect x="${n(cx)}" y="${n(cy)}" width="${n(cW)}" height="${n(cDDraw)}" fill="${p.cabFill}" stroke="${cabStroke}" stroke-width="1.6"/>
+    <rect x="${n(cx + 3)}" y="${n(cy + 3)}" width="${n(Math.max(4, cW - 6))}" height="${n(Math.max(4, cDDraw - 6))}" fill="none" stroke="${cabStroke}" stroke-width="0.65" opacity="0.6"/>
     <!-- Tay vịn vách sau -->
     <line x1="${n(cx + 8)}" y1="${n(cy + 6.5)}" x2="${n(cx + cW - 8)}" y2="${n(cy + 6.5)}" stroke="${cabStroke}" stroke-width="1.1" opacity="0.55"/>
     <!-- Đường chéo tâm cabin -->
-    <line x1="${n(cx + 3)}" y1="${n(cy + 3)}" x2="${n(cx + cW - 3)}" y2="${n(cy + cD - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
-    <line x1="${n(cx + cW - 3)}" y1="${n(cy + 3)}" x2="${n(cx + 3)}" y2="${n(cy + cD - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
+    <line x1="${n(cx + 3)}" y1="${n(cy + 3)}" x2="${n(cx + cW - 3)}" y2="${n(cy + cDDraw - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
+    <line x1="${n(cx + cW - 3)}" y1="${n(cy + 3)}" x2="${n(cx + 3)}" y2="${n(cy + cDDraw - 3)}" stroke="${cabStroke}" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.35"/>
 
     <text x="${n(cabCx)}" y="${n(cabCy - 2)}" text-anchor="middle" font-size="9" font-weight="800" fill="${p.cabText}">CABIN</text>
     <text x="${n(cabCx)}" y="${n(cabCy + 9.5)}" text-anchor="middle" font-size="8.4" font-weight="700" fill="${p.cabSub}">${cabW}×${cabD}</text>
@@ -259,7 +312,7 @@ function buildCadPlanSvg(st = state, theme = cadTheme, idSuffix = "live") {
       <text x="26" y="69.5" fill="${p.cabSub}">Cabin: <tspan font-weight="700">${cabW}×${cabD}</tspan></text>
 
       <rect x="10" y="79" width="10" height="10" fill="url(#${hatchId})" stroke="${p.cwtStroke}" stroke-width="1.2"/>
-      <text x="26" y="87.5" fill="${p.cwtText}">ĐT: ${isLeftCwt ? "Bên trái" : (isRightCwt ? "Bên phải" : "Phía sau")}</text>
+      <text x="26" y="87.5" fill="${p.cwtText}">ĐT: ${isHomelift ? "Sau (Homelift, rail // ĐT)" : (isLeftCwt ? "Bên trái" : (isRightCwt ? "Bên phải" : "Phía sau"))}</text>
 
       <line x1="10" y1="102" x2="20" y2="102" stroke="${doorColor}" stroke-width="2.8"/>
       <text x="26" y="105.5" fill="${doorColor}">Cửa: <tspan font-weight="700">${doorW} (${safeDoorType})</tspan></text>
@@ -576,7 +629,7 @@ function renderCadPlan() {
   const isRightCwt = state.cwtPosition === "Phía bên Phải Cabin";
   if (meta) {
     meta.textContent = cadMode === "plan"
-      ? `${steel ? "Khung thép" : "Hố BT"} · ĐT: ${isLeftCwt ? "Trái" : (isRightCwt ? "Phải" : "Sau")} · Cửa ${state.doorCabinType || "CO"}`
+      ? `${steel ? "Khung thép" : "Hố BT"} · ĐT: ${(state.elevatorRole === "Thang Homelift" || state.pulleyPos === "Bố trí theo thang homelift" || state.safetyGearPos === "Bố trí theo thang homelift") ? "Sau (Homelift)" : (isLeftCwt ? "Trái" : (isRightCwt ? "Phải" : "Sau"))} · Cửa ${state.doorCabinType || "CO"}`
       : `${state.machineRoom === "Thang không phòng máy" ? "MRL" : "MR"} · ${state.floors}F · PIT ${state.pitDepth} / OH ${state.ohHeight}`;
   }
 

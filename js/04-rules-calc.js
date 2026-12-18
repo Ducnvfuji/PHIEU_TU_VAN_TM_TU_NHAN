@@ -340,6 +340,16 @@
       const dl = document.getElementById("motorModelList");
       const hint = document.getElementById("motorCatalogHint");
       const brand = state.motorBrand || "NIDEC";
+
+      if (brand === "Loại khác") {
+        if (dl) dl.innerHTML = "";
+        if (hint) {
+          hint.style.color = "var(--accent, #0284C7)";
+          hint.textContent = "Chế độ nhập thủ công — nhập hãng, mã hiệu, công suất, tủ điện/biến tần, số sợi & Ø cáp; tổng mét cáp vẫn tự tính theo công thức.";
+        }
+        return;
+      }
+
       const load = Number(state.loadKg) || 450;
       const speed = Number(state.speed) || 1.0;
       const matches = getMatchingMotors(brand, load, speed);
@@ -361,12 +371,12 @@
           const maxLoad = getBrandMaxLoad(brand);
           hint.style.color = "#DC2626";
           if (load > maxLoad) {
-            hint.textContent = `⚠ Vượt quá tải trọng hãng ${brand} (tối đa ${maxLoad} kg). Vui lòng đổi hãng hoặc nhập tay.`;
+            hint.textContent = `⚠ Vượt quá tải trọng hãng ${brand} (tối đa ${maxLoad} kg). Vui lòng đổi hãng hoặc chọn "Loại khác".`;
           } else {
             const availSpeeds = [...new Set(MOTOR_CATALOG.filter(m => m.brand === brand && m.load === load).map(m => m.speed))].sort((a, b) => a - b);
             hint.textContent = availSpeeds.length
               ? `⚠ Hãng ${brand} (${load} kg) chỉ có tốc độ: ${availSpeeds.join(", ")} m/s.`
-              : `⚠ Hãng ${brand} chưa có mã chuẩn cho ${load} kg – ${speed} m/s. Vui lòng đổi hãng hoặc nhập tay.`;
+              : `⚠ Hãng ${brand} chưa có mã chuẩn cho ${load} kg – ${speed} m/s. Vui lòng đổi hãng hoặc chọn "Loại khác".`;
           }
         }
       }
@@ -374,6 +384,7 @@
 
     function onMotorModelSelected() {
       const brand = state.motorBrand || "NIDEC";
+      if (brand === "Loại khác") return;
       const load = Number(state.loadKg) || 450;
       const speed = Number(state.speed) || 1.0;
       const val = String(state.motorModel || "").trim();
@@ -387,50 +398,86 @@
       }
     }
 
-function getRailSuggestion(loadKg, speedVal) {
-  const load = Number(loadKg) || 450;
-  const speed = Number(speedVal) || 1.0;
-  if (speed > 2.5) {
-    return { manualRequired: true };
-  }
-  const tierList = speed <= 1.0 ? RAIL_CATALOG.low : RAIL_CATALOG.high;
-  const matched = tierList.find(r => load <= r.maxLoad) || tierList[tierList.length - 1];
-  return { manualRequired: false, cabin: matched.cabin, cwt: matched.cwt };
-}
-
-function applyCatalogSuggestion(notify = false) {
-  const load = Number(state.loadKg) || 450;
-  const speed = Number(state.speed) || 1.0;
-  const brand = state.motorBrand || "NIDEC";
-  const candidates = MOTOR_CATALOG.filter(m => m.brand === brand);
-  const motor = candidates.find(m => load <= m.maxLoad) || candidates[candidates.length - 1];
-  if (motor) {
-    state.motorModel = motor.model;
-    state.motorPower = motor.power;
-    state.inverterPower = motor.inverter;
-    state.ropeStrands = motor.strands;
-    state.ropeDiameter = motor.dia;
-  }
-
-  const rail = getRailSuggestion(load, speed);
-  if (!rail.manualRequired) {
-    state.railCabinType = rail.cabin;
-    state.railCwtType = rail.cwt;
-  }
-
-  recalcRopeLength(false);
-  syncStateToInputs();
-  updateAllDynamicUI();
-  saveAllOptions();
-
-  if (notify) {
-    if (rail.manualRequired) {
-      showToast(`Đã gợi ý động cơ ${state.motorModel}. Riêng Rail tốc độ > 2,5 m/s: dữ liệu update sau, yêu cầu nhập tay.`);
-    } else {
-      showToast(`Đã gợi ý động cơ ${state.motorModel} (${state.motorPower} kW) & Rail ${state.railCabinType}/${state.railCwtType}.`);
+    function getRailSuggestion(loadKg, speedVal) {
+      const load = Number(loadKg) || 450;
+      const speed = Number(speedVal) || 1.0;
+      if (speed > 2.5) return { manualRequired: true };
+      const tierList = speed <= 1.0 ? RAIL_CATALOG.low : RAIL_CATALOG.high;
+      const matched = tierList.find(r => load <= r.maxLoad) || tierList[tierList.length - 1];
+      return { manualRequired: false, cabin: matched.cabin, cwt: matched.cwt };
     }
-  }
-}
+
+    function updateRailSpeedHint() {
+      const railCwtInp = document.querySelector('[data-bind="railCwtType"]');
+      if (!railCwtInp) return;
+      const fieldWrap = railCwtInp.closest(".field");
+      let railHint = document.getElementById("railSpeedHint");
+      if (!railHint && fieldWrap) {
+        railHint = document.createElement("div");
+        railHint.id = "railSpeedHint";
+        fieldWrap.appendChild(railHint);
+      }
+      if (!railHint) return;
+      const spd = Number(state.speed) || 0;
+      if (spd > 2.5) {
+        railHint.style.display = "block";
+        railHint.className = "hint-box warn";
+        railHint.style.marginTop = "6px";
+        railHint.innerHTML = `⚠️ <b>Tốc độ &gt; 2,5 m/s (${spd} m/s):</b> Dữ liệu update sau, yêu cầu nhập tay Rail cabin &amp; Rail đối trọng.`;
+      } else {
+        const recRail = getRailSuggestion(state.loadKg, spd);
+        railHint.style.display = "block";
+        railHint.className = "hint-box ok";
+        railHint.style.marginTop = "6px";
+        railHint.innerHTML = `✓ Chuẩn Rail (${state.loadKg} kg · ${spd} m/s): Cabin <b>${recRail.cabin}</b> / Đối trọng <b>${recRail.cwt}</b>.`;
+      }
+    }
+
+    function applyCatalogSuggestion(notify = false) {
+      const load = Number(state.loadKg) || 450;
+      const speed = Number(state.speed) || 1.0;
+      const brand = state.motorBrand || "NIDEC";
+      const isOther = brand === "Loại khác";
+
+      if (!isOther) {
+        const exact = getMatchingMotors(brand, load, speed);
+        let motor = exact[0] || null;
+        if (!motor) {
+          const candidates = MOTOR_CATALOG.filter(m => m.brand === brand);
+          motor = candidates.find(m => (typeof m.load === "number" ? m.load >= load : load <= m.maxLoad)) || null;
+        }
+        if (motor) {
+          state.motorModel = motor.model;
+          state.motorPower = motor.power;
+          state.inverterPower = motor.inverter;
+          state.ropeStrands = motor.strands;
+          state.ropeDiameter = motor.dia;
+        }
+      }
+
+      const rail = getRailSuggestion(load, speed);
+      if (!rail.manualRequired) {
+        state.railCabinType = rail.cabin;
+        state.railCwtType = rail.cwt;
+      }
+
+      recalcRopeLength(false);
+      syncStateToInputs();
+      updateAllDynamicUI();
+      saveAllOptions();
+
+      if (notify) {
+        if (isOther) {
+          showToast(rail.manualRequired
+            ? "Giữ nguyên thông số động cơ tùy chỉnh. Rail > 2,5 m/s: vui lòng nhập tay."
+            : `Giữ nguyên thông số động cơ tùy chỉnh & đã gợi ý Rail ${state.railCabinType}/${state.railCwtType}.`);
+        } else if (rail.manualRequired) {
+          showToast(`Đã gợi ý động cơ ${state.motorModel}. Riêng Rail tốc độ > 2,5 m/s: dữ liệu update sau, yêu cầu nhập tay.`);
+        } else {
+          showToast(`Đã gợi ý động cơ ${state.motorModel} (${state.motorPower} kW) & Rail ${state.railCabinType}/${state.railCwtType}.`);
+        }
+      }
+    }
 
     function applyAvgToAllFloors() {
       syncFloorCountAndTravel(true);
@@ -439,32 +486,4 @@ function applyCatalogSuggestion(notify = false) {
       updateAllDynamicUI();
       saveAllOptions();
       showToast(`Đã chia đều ${state.floors - 1} tầng × ${state.avgFloorHeight} mm.`);
-      // Ghi chú Rail dẫn hướng theo tốc độ
-const railCwtInp = document.querySelector('[data-bind="railCwtType"]');
-if (railCwtInp) {
-  const fieldWrap = railCwtInp.closest(".field");
-  let railHint = document.getElementById("railSpeedHint");
-  if (!railHint && fieldWrap) {
-    railHint = document.createElement("div");
-    railHint.id = "railSpeedHint";
-    fieldWrap.appendChild(railHint);
-  }
-  if (railHint) {
-    const spd = Number(state.speed) || 0;
-    if (spd > 2.5) {
-      railHint.style.display = "block";
-      railHint.className = "hint-box warn";
-      railHint.style.marginTop = "6px";
-      railHint.innerHTML = `⚠️ <b>Tốc độ &gt; 2,5 m/s (${spd} m/s):</b> Dữ liệu update sau, yêu cầu nhập tay Rail cabin &amp; Rail đối trọng.`;
-    } else {
-      const recRail = getRailSuggestion(state.loadKg, spd);
-      railHint.style.display = "block";
-      railHint.className = "hint-box ok";
-      railHint.style.marginTop = "6px";
-      railHint.innerHTML = `✓ Chuẩn Rail (${state.loadKg} kg · ${spd} m/s): Cabin <b>${recRail.cabin}</b> / Đối trọng <b>${recRail.cwt}</b>.`;
     }
-  }
-}
-    
-    }
-

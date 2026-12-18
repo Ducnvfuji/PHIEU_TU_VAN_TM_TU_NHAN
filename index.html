@@ -120,6 +120,7 @@
             <div class="field col-3">
               <label class="field-label">Công trình</label>
               <select data-bind="projectType">
+                <option value="">-- Chọn loại công trình --</option>
                 <option value="Nhà ở tư nhân">Nhà ở tư nhân</option>
                 <option value="Biệt thự tư nhân">Biệt thự tư nhân</option>
                 <option value="Văn phòng kinh doanh">Văn phòng kinh doanh</option>
@@ -128,7 +129,7 @@
             </div>
             <div class="field col-3">
               <label class="field-label">Chủ đầu tư / Khách hàng</label>
-              <input type="text" data-bind="investorName" placeholder="VD: Mr. Bình" />
+              <input type="text" data-bind="investorName" placeholder="Nhập tên chủ đầu tư / khách hàng..." />
             </div>
             <div class="field col-4">
               <label class="field-label">Địa điểm công trình</label>
@@ -309,6 +310,7 @@
               <div class="field col-4">
                 <label class="field-label"><span><span class="item-no">11</span> Dầm đặt giá máy</span></label>
                 <select data-bind="machineBeamType">
+                  <option value="Dầm máy vắt chéo">Dầm máy vắt chéo</option>
                   <option value="Trên dầm Bê tông cốt thép">Trên dầm Bê tông cốt thép</option>
                   <option value="Động cơ đặt trên Rail">Động cơ đặt trên Rail</option>
                   <option value="Trên dầm khung thép">Trên dầm khung thép</option>
@@ -555,7 +557,9 @@
                         <option value="FUJI-THAILAN">FUJI-THAILAN</option>
                         <option value="FUJI-KOREA">FUJI-KOREA</option>
                         <option value="NIDEC">NIDEC</option>
+                        <option value="Loại khác">Loại khác</option>
                       </select>
+                      <input type="text" data-bind="motorBrandCustom" id="inpMotorBrandCustom" placeholder="Nhập tên hãng động cơ..." style="display:none;margin-top:5px;" />
                     </div>
  <div class="field col-5">
                       <input type="text" data-bind="motorModel" id="inpMotorModel" list="motorModelList" placeholder="Mã hiệu động cơ (VD: WJC-450-100)" style="font-weight:700;" />
@@ -663,7 +667,7 @@
             <!-- Mục 28, 29, 30, 31 xếp hàng bên trái | Xem trước Model Carbin lớn bên phải -->
             <div class="col-7" style="display:flex;flex-direction:column;gap:11px;">
               <div class="field">
-                <label class="field-label"><span><span class="item-no">29</span> Model Carbin (48 mẫu tỷ lệ 9:16 hoặc Kinh doanh chỉ định)</span></label>
+                <label class="field-label"><span><span class="item-no">29</span> Model Carbin (48 mẫu hoặc Kinh doanh chỉ định)</span></label>
                 <div class="input-row">
                   <div class="option-group">
                     <label class="option-pill"><input type="radio" name="cabinModelMode" value="Chọn theo mẫu" data-bind="cabinModelMode" /> Chọn theo mẫu</label>
@@ -734,10 +738,10 @@
               </div>
             </div>
 
-            <!-- Mục 32 & 33: Sàn & Trần giả đồng bộ tỷ lệ 4:3 và kích thước 50% -->
+            <!-- Mục 33 & 34: Sàn & Trần giả đồng bộ kích thước 50% -->
             <div class="field col-6">
               <label class="field-label">
-                <span><span class="item-no">33</span> Sàn cabin (6 mẫu tỷ lệ 4:3)</span>
+                <span><span class="item-no">33</span> Sàn cabin (6 mẫu)</span>
                 <span class="zoom-tip">Ấn giữ ảnh để phóng to</span>
               </label>
               <div class="option-group">
@@ -749,7 +753,7 @@
 
             <div class="field col-6">
               <label class="field-label">
-                <span><span class="item-no">34</span> Trần cabin / Trần giả (8 mẫu tỷ lệ 4:3)</span>
+                <span><span class="item-no">34</span> Trần cabin / Trần giả (8 mẫu)</span>
                 <span class="zoom-tip">Ấn giữ ảnh để phóng to</span>
               </label>
               <div class="option-group">
@@ -782,76 +786,85 @@
 
             <div class="sub-divider">Cửa thang máy, Khung bao cửa, Tiêu chuẩn Phòng cháy &amp; Đối trọng - Giảm chấn</div>
 
-            <!-- Mục 35, 36, 37: Cửa -->
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">36</span> Cửa Carbin</span></label>
-              <div class="option-group" style="margin-bottom:3px;">
-                <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox" data-bind="doorCabinMat" /> Inox</label>
-                <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox xen kính" data-bind="doorCabinMat" /> Inox xen kính</label>
+            <!-- 3 cột: Cửa Carbin + Phòng cháy | Cửa Tầng chính + Khung bao + Hiển thị ngang | Cửa Tầng khác + Khung bao + Hiển thị ngang -->
+            <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">36</span> Cửa Carbin</span></label>
+                <div class="option-group" style="margin-bottom:3px;">
+                  <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox" data-bind="doorCabinMat" /> Inox</label>
+                  <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox xen kính" data-bind="doorCabinMat" /> Inox xen kính</label>
+                </div>
+                <select data-bind="doorCabinType" class="door-type-select"></select>
               </div>
-              <select data-bind="doorCabinType" class="door-type-select"></select>
-            </div>
 
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">37</span> Cửa Tầng chính</span></label>
-              <div class="option-group" style="margin-bottom:3px;">
-                <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox" data-bind="doorMainMat" /> Inox</label>
-                <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox xen kính" data-bind="doorMainMat" /> Inox xen kính</label>
-              </div>
-              <select data-bind="doorMainType" class="door-type-select"></select>
-            </div>
-
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">38</span> Cửa Tầng khác</span></label>
-              <div class="option-group" style="margin-bottom:3px;">
-                <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox" data-bind="doorOtherMat" /> Inox</label>
-                <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox xen kính" data-bind="doorOtherMat" /> Inox xen kính</label>
-              </div>
-              <select data-bind="doorOtherType" class="door-type-select"></select>
-            </div>
-
-            <!-- Mục 38, 39, 40: Khung bao + Hiển thị ngang & Phòng cháy -->
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">39</span> Khung bao &amp; Hiển thị ngang tầng chính</span></label>
-              <select data-bind="jambMain">
-                <option value="Bản hẹp">Bản hẹp</option>
-                <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
-                <option value="Bản rộng">Bản rộng</option>
-              </select>
-              <div class="input-row" style="margin-top:4px;">
-                <span style="font-size:12px;font-weight:700;color:var(--slate);">Hiển thị ngang tầng chính:</span>
-                <label class="option-pill"><input type="radio" name="horzDispMain" value="Có" data-bind="horzDispMain" /> Có</label>
-                <label class="option-pill"><input type="radio" name="horzDispMain" value="Không" data-bind="horzDispMain" /> Không</label>
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">41</span> Tiêu chuẩn Phòng cháy</span></label>
+                <select data-bind="fireStandard" id="selFireStandard">
+                  <option value="Cửa thường">Cửa thường</option>
+                  <option value="E30">E30</option>
+                  <option value="E60">E60</option>
+                  <option value="E120">E120</option>
+                  <option value="EI30">EI30</option>
+                  <option value="EI45">EI45</option>
+                  <option value="EI60">EI60</option>
+                  <option value="EI120">EI120</option>
+                </select>
+                <div id="fireStdHint" class="hint-box" style="margin-top:4px;"></div>
               </div>
             </div>
 
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">40</span> Khung bao &amp; Hiển thị ngang tầng khác</span></label>
-              <select data-bind="jambOther">
-                <option value="Bản hẹp">Bản hẹp</option>
-                <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
-                <option value="Bản rộng">Bản rộng</option>
-              </select>
-              <div class="input-row" style="margin-top:4px;">
-                <span style="font-size:12px;font-weight:700;color:var(--slate);">Hiển thị ngang tầng khác:</span>
-                <label class="option-pill"><input type="radio" name="horzDispOther" value="Có" data-bind="horzDispOther" /> Có</label>
-                <label class="option-pill"><input type="radio" name="horzDispOther" value="Không" data-bind="horzDispOther" /> Không</label>
+            <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">37</span> Cửa Tầng chính</span></label>
+                <div class="option-group" style="margin-bottom:3px;">
+                  <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox" data-bind="doorMainMat" /> Inox</label>
+                  <label class="option-pill"><input type="radio" name="doorMainMat" value="Inox xen kính" data-bind="doorMainMat" /> Inox xen kính</label>
+                </div>
+                <select data-bind="doorMainType" class="door-type-select"></select>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">39</span> Khung bao tầng chính</span></label>
+                <select data-bind="jambMain">
+                  <option value="Bản hẹp">Bản hẹp</option>
+                  <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
+                  <option value="Bản rộng">Bản rộng</option>
+                </select>
+                <div style="margin-top:6px;">
+                  <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:4px;">Hiển thị ngang tầng chính</div>
+                  <div class="option-group">
+                    <label class="option-pill"><input type="radio" name="horzDispMain" value="Có" data-bind="horzDispMain" /> Có</label>
+                    <label class="option-pill"><input type="radio" name="horzDispMain" value="Không" data-bind="horzDispMain" /> Không</label>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="field col-4">
-              <label class="field-label"><span><span class="item-no">41</span> Tiêu chuẩn Phòng cháy</span></label>
-              <select data-bind="fireStandard" id="selFireStandard">
-                <option value="Cửa thường">Cửa thường</option>
-                <option value="E30">E30</option>
-                <option value="E60">E60</option>
-                <option value="E120">E120</option>
-                <option value="EI30">EI30</option>
-                <option value="EI45">EI45</option>
-                <option value="EI60">EI60</option>
-                <option value="EI120">EI120</option>
-              </select>
-              <div id="fireStdHint" class="hint-box" style="margin-top:4px;"></div>
+            <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">38</span> Cửa Tầng khác</span></label>
+                <div class="option-group" style="margin-bottom:3px;">
+                  <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox" data-bind="doorOtherMat" /> Inox</label>
+                  <label class="option-pill"><input type="radio" name="doorOtherMat" value="Inox xen kính" data-bind="doorOtherMat" /> Inox xen kính</label>
+                </div>
+                <select data-bind="doorOtherType" class="door-type-select"></select>
+              </div>
+
+              <div class="field">
+                <label class="field-label"><span><span class="item-no">40</span> Khung bao tầng khác</span></label>
+                <select data-bind="jambOther">
+                  <option value="Bản hẹp">Bản hẹp</option>
+                  <option value="Bản hẹp+ốp nối mở rộng">Bản hẹp+ốp nối mở rộng</option>
+                  <option value="Bản rộng">Bản rộng</option>
+                </select>
+                <div style="margin-top:6px;">
+                  <div style="font-size:12px;font-weight:700;color:var(--slate);margin-bottom:4px;">Hiển thị ngang tầng khác</div>
+                  <div class="option-group">
+                    <label class="option-pill"><input type="radio" name="horzDispOther" value="Có" data-bind="horzDispOther" /> Có</label>
+                    <label class="option-pill"><input type="radio" name="horzDispOther" value="Không" data-bind="horzDispOther" /> Không</label>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Mục 41, 42, 43: Đối trọng (hỗ trợ tích chọn cả 2 loại bo) & Giảm chấn -->
@@ -1058,7 +1071,7 @@
   <div class="modal-backdrop" id="cabinModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>🖼️ Chọn Model Carbin (48 mẫu chuẩn tỷ lệ 9:16)</h3>
+        <h3>🖼️ Chọn Model Carbin (48 mẫu)</h3>
         <div style="display:flex;align-items:center;gap:8px;">
           <input type="text" id="cabinSearchInput" placeholder="Tìm mã mẫu (VD: C03, ECO, LC...)" style="width:240px;height:32px;" oninput="renderCabinModalGrid()" />
           <button type="button" class="btn btn-sm" onclick="closeModal('cabinModal')">✕ Đóng</button>
@@ -1174,6 +1187,8 @@
   <script src="js/01-data-logo.js"></script>
   <script src="js/02-data-catalog.js"></script>
   <script src="js/02a-data-motors.js"></script>
+  <script src="js/02b-assets-manifest.js"></script>
+  <script src="js/02c-assets-loader.js"></script>
   <script src="js/03-state.js"></script>
   <script src="js/04-rules-calc.js"></script>
   <script src="js/05-thumbs-svg.js"></script>

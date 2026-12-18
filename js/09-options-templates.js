@@ -98,7 +98,7 @@
       t2.pulleyPos = "Bố trí theo thang homelift";
       autoGenerateElevatorCode(t2);
       return [
-        { name: "Nhà phố 450kg MRL — Hố bê tông (5 tầng)", data: t1 },
+        { name: "Thang tải khách 450kg MRL — Hố BT tường gạch 1600×1600 (5 tầng)", data: t1 },
         { name: "Biệt thự Homelift 350kg — Khung thép (5 tầng)", data: t2 }
       ];
     }
@@ -120,7 +120,7 @@
       const list = loadTemplatesList();
       const inp = document.getElementById("inpTplName");
       const info = document.getElementById("tplCountInfo");
-      if (inp) inp.value = `${state.projectType} ${state.loadKg}kg ${state.machineRoom === "Thang không phòng máy" ? "MRL" : "MR"} (${state.floors}F)`;
+      if (inp) inp.value = `${(state.projectType || "").trim() || "Phương án"} ${state.loadKg}kg ${state.machineRoom === "Thang không phòng máy" ? "MRL" : "MR"} (${state.floors}F)`;
       if (info) info.textContent = `Hiện có ${list.length}/8 mẫu đã lưu. Nếu đủ 8 mẫu, cần xóa bớt trước khi lưu thêm.`;
       openModal("saveTplModal");
     }

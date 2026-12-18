@@ -101,7 +101,8 @@
       p1Rows += tr("Độ sâu Hố Pít (hoàn thiện)", `PIT = <b>${st.pitDepth}</b> (mm)${tri(wPit)}`);
       p1Rows += tr("Cao độ các tầng", `<b>${escapeHtml(formatGroupedFloorHeights(st))}</b>`);
 
-      p1Rows += tr("Loại Động Cơ - Mã Hiệu - Công suất", `Type: <b>${escapeHtml(st.motorBrand)}</b> &nbsp;|&nbsp; Model: <b>${escapeHtml(st.motorModel)}</b> &nbsp;|&nbsp; Power = <b>${st.motorPower}</b> (kW)`);
+      const displayMotorBrand = st.motorBrand === "Loại khác" ? (st.motorBrandCustom || "Loại khác") : st.motorBrand;
+      p1Rows += tr("Loại Động Cơ - Mã Hiệu - Công suất", `Type: <b>${escapeHtml(displayMotorBrand)}</b> &nbsp;|&nbsp; Model: <b>${escapeHtml(st.motorModel)}</b> &nbsp;|&nbsp; Power = <b>${st.motorPower}</b> (kW)`);
       p1Rows += tr("Tủ điều khiển - Công suất biến tần", `${escapeHtml(st.controllerType)} &nbsp;|&nbsp; Công suất biến tần = <b>${st.inverterPower}</b> (kW)`);
       p1Rows += tr("Loại cáp tải - Tổng số mét cáp", `Cáp tải: <b>${st.ropeStrands} × Ø${st.ropeDiameter}</b> (mm) &nbsp;|&nbsp; Tổng số mét cáp = <b>${st.ropeLength}</b> (mét)`);
       const chainVal = st.compChainUse === "Không sử dụng"
