@@ -34,18 +34,21 @@
           <button type="button" class="mode-btn" id="btnModePreview" onclick="setViewMode('preview')">📄 Xem trước / In A4</button>
         </div>
       </div>
-      <div class="topbar-actions">
-        <button type="button" class="btn topbar-file-btn" onclick="packProjectToJsonFile(false)" title="Lưu toàn bộ phương án thành file .json (chọn thư mục) • Ctrl+S">📦 Đóng gói hồ sơ</button>
-        <button type="button" class="btn topbar-file-btn" onclick="openProjectFromJsonFile()" title="Mở lại hồ sơ từ file .json đã lưu (hoặc kéo-thả vào trang)">📂 Mở hồ sơ</button>
+           <div class="topbar-actions">
+        <button type="button" class="btn topbar-file-btn topbar-secondary-btn" onclick="packProjectToJsonFile(false)" title="Lưu toàn bộ phương án thành file .json (chọn thư mục) • Ctrl+S">📦 Đóng gói hồ sơ</button>
+        <button type="button" class="btn topbar-file-btn topbar-secondary-btn" onclick="openProjectFromJsonFile()" title="Mở lại hồ sơ từ file .json đã lưu (hoặc kéo-thả vào trang)">📂 Mở hồ sơ</button>
         <button type="button" class="btn topbar-secondary-btn" onclick="openSaveTemplateModal()">💾 Lưu mẫu</button>
         <button type="button" class="btn topbar-secondary-btn" onclick="openLoadTemplateModal()">🗂️ Nạp mẫu</button>
-        <button type="button" class="btn btn-outline-red" onclick="duplicateOption()">📑 Nhân bản PA (+1)</button>
         <button type="button" class="btn topbar-secondary-btn" onclick="confirmResetNew()">🆕 Tạo mới</button>
         <div class="topbar-profile-menu" id="topbarProfileMenu">
           <button type="button" class="btn" onclick="toggleProfileMenu(event)">⚙️ Hồ sơ ▾</button>
           <div class="topbar-dropdown" id="topbarProfileDropdown">
+            <button type="button" onclick="closeProfileMenu(); packProjectToJsonFile(false)" title="Lưu toàn bộ phương án thành file .json (chọn thư mục) • Ctrl+S">📦 Đóng gói hồ sơ</button>
+            <button type="button" onclick="closeProfileMenu(); openProjectFromJsonFile()" title="Mở lại hồ sơ từ file .json đã lưu (hoặc kéo-thả vào trang)">📂 Mở hồ sơ</button>
+            <div class="topbar-dropdown-divider"></div>
             <button type="button" onclick="closeProfileMenu(); openSaveTemplateModal()">💾 Lưu mẫu</button>
             <button type="button" onclick="closeProfileMenu(); openLoadTemplateModal()">🗂️ Nạp mẫu</button>
+            <div class="topbar-dropdown-divider"></div>
             <button type="button" onclick="closeProfileMenu(); confirmResetNew()">🆕 Tạo mới</button>
           </div>
         </div>
