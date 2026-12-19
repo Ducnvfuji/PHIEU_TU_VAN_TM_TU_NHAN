@@ -360,15 +360,21 @@ select.auto-locked {
   opacity: 0.72;
   cursor: not-allowed;
 }
-
 /* Hiển thị ảnh thật từ thư mục assets/ trên GitHub + fallback SVG */
 .visual-thumb img.real-asset,
-.zoom-stage img.real-asset {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.zoom-stage img.real-asset,
+#zoomStage img.real-asset,
+#selectedCabinThumb.cabin-hero-thumb img.real-asset {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
   display: block;
 }
+
 .motor-thumb img.real-asset {
   width: 60px;
   height: 46px;
@@ -376,15 +382,18 @@ select.auto-locked {
   display: block;
   background: #FFFFFF;
 }
+
 .thumb-svg-fallback {
   width: 100%;
   height: 100%;
 }
-/* Sửa lỗi ảnh xem trước Model Carbin bị zoom / cắt mất hình */
+
+/* Khung xem trước Model Carbin cân đối, không bị zoom/cắt ảnh */
 #selectedCabinThumb.cabin-hero-thumb {
+  flex: 0 0 auto;
   width: 100%;
-  max-width: 280px;       /* Tận dụng khoảng trống ngang, có thể chỉnh 240–320px */
-  height: 260px;          /* Tăng lên 300px nếu muốn khung cao hơn */
+  max-width: 280px;
+  height: 260px;
   aspect-ratio: auto;
   margin: 0 auto 8px;
   padding: 6px;
@@ -393,39 +402,8 @@ select.auto-locked {
   background: #F8FAFC;
 }
 
-#selectedCabinThumb.cabin-hero-thumb img.real-asset {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;       /* Hiện trọn vẹn ảnh, không zoom/cắt */
-  object-position: center !important;
-  transform: none !important;
-  display: block;
-}
-
 #selectedCabinThumb.cabin-hero-thumb svg,
 #selectedCabinThumb.cabin-hero-thumb .thumb-svg-fallback {
   width: 100%;
   height: 100%;
-}
-
-/* Sửa luôn cho khung ấn-giữ phóng to (#zoomStage) để không bị cắt */
-#zoomStage img.real-asset {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  transform: none !important;
-  display: block;
-}
-.visual-thumb img.real-asset {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  transform: none !important;
-  display: block;
 }
