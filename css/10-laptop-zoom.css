@@ -380,3 +380,52 @@ select.auto-locked {
   width: 100%;
   height: 100%;
 }
+/* Sửa lỗi ảnh xem trước Model Carbin bị zoom / cắt mất hình */
+#selectedCabinThumb.cabin-hero-thumb {
+  width: 100%;
+  max-width: 280px;       /* Tận dụng khoảng trống ngang, có thể chỉnh 240–320px */
+  height: 260px;          /* Tăng lên 300px nếu muốn khung cao hơn */
+  aspect-ratio: auto;
+  margin: 0 auto 8px;
+  padding: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #F8FAFC;
+}
+
+#selectedCabinThumb.cabin-hero-thumb img.real-asset {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;       /* Hiện trọn vẹn ảnh, không zoom/cắt */
+  object-position: center !important;
+  transform: none !important;
+  display: block;
+}
+
+#selectedCabinThumb.cabin-hero-thumb svg,
+#selectedCabinThumb.cabin-hero-thumb .thumb-svg-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+/* Sửa luôn cho khung ấn-giữ phóng to (#zoomStage) để không bị cắt */
+#zoomStage img.real-asset {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  display: block;
+}
+.visual-thumb img.real-asset {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  display: block;
+}
