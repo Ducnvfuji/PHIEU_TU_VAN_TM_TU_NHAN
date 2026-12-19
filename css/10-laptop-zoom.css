@@ -407,3 +407,26 @@ select.auto-locked {
   width: 100%;
   height: 100%;
 }
+/* Gom gọn toàn bộ tác vụ hồ sơ trên màn hình nhỏ & chống xuống dòng trong menu */
+.topbar-dropdown {
+  min-width: 210px;
+}
+.topbar-dropdown button {
+  white-space: nowrap;
+}
+.topbar-dropdown-divider {
+  height: 1px;
+  background: #E5E7EB;
+  margin: 3px 4px;
+}
+
+@media (max-width: 1366px) {
+  .topbar-secondary-btn,
+  .topbar-file-btn {
+    display: none !important;
+  }
+  .topbar-profile-menu {
+    display: inline-block;
+  }
+}
+
