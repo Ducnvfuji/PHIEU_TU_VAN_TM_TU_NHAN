@@ -48,6 +48,13 @@
       const wFire = Boolean(st.fireStandard && st.fireStandard !== "Cửa thường");
       const wPulley = !isMRL && !qcvn.pulleyOk;
       const wDoorAlign = st.doorAlignment === "Cửa lệch tim so với cabin";
+      const ccInfo = typeof calcCompChain === "function" ? calcCompChain(st) : null;
+      const isCompRope = ccInfo ? ccInfo.isCompRopeRequired : (Number(String(st.speed ?? "").replace(",", ".")) > 3);
+      const wCompChain = Boolean(
+        isCompRope ||
+        (ccInfo && ccInfo.shouldUseChain && st.compChainUse === "Không sử dụng") ||
+        (ccInfo && st.compChainUse === "Có sử dụng" && (ccInfo.evalStatus === "under" || ccInfo.evalStatus === "over" || !ccInfo.ropeDiaFound || ccInfo.needsDeflectionGuide))
+      );
 
       const warnReasons = [];
       if (wStdType) warnReasons.push("Loại thang phi tiêu chuẩn");
@@ -59,6 +66,18 @@
       if (wFire) warnReasons.push(`Tiêu chuẩn chống cháy ${st.fireStandard}`);
       if (wPulley) warnReasons.push("Vị trí Puly cabin chưa phù hợp thang MR");
       if (wDoorAlign) warnReasons.push("Cửa lệch tim so với cabin");
+      if (isCompRope) {
+        warnReasons.push("Tốc độ > 3 m/s: bắt buộc dùng cáp bù tải (khối lượng do nhà cung cấp tính toán)");
+      } else if (ccInfo) {
+        if (ccInfo.shouldUseChain && st.compChainUse === "Không sử dụng") {
+          warnReasons.push("Vượt ngưỡng nội bộ cần xem xét xích bù tải");
+        } else if (st.compChainUse === "Có sử dụng") {
+          if (!ccInfo.ropeDiaFound) warnReasons.push(`Chưa có đơn trọng cáp Ø${ccInfo.ropeDia}mm trong bảng tra xích`);
+          else if (ccInfo.evalStatus === "under") warnReasons.push(`Xích bù tải thiếu bù (${ccInfo.pct}%)`);
+          else if (ccInfo.evalStatus === "over") warnReasons.push(`Xích bù tải dư bù (${ccInfo.pct}%)`);
+          if (ccInfo.needsDeflectionGuide) warnReasons.push("v > 1,75 m/s: xích không có bộ căng phải dẫn hướng gần vòng võng");
+        }
+      }
 
       const tri = (cond) => cond ? `<span class="p-warn-tri" title="Thông số phi tiêu chuẩn / cần lưu ý QCVN">▲</span>` : "";
 
@@ -105,10 +124,19 @@
       p1Rows += tr("Loại Động Cơ - Mã Hiệu - Công suất", `Type: <b>${escapeHtml(displayMotorBrand)}</b> &nbsp;|&nbsp; Model: <b>${escapeHtml(st.motorModel)}</b> &nbsp;|&nbsp; Power = <b>${st.motorPower}</b> (kW)`);
       p1Rows += tr("Tủ điều khiển - Công suất biến tần", `${escapeHtml(st.controllerType)} &nbsp;|&nbsp; Công suất biến tần = <b>${st.inverterPower}</b> (kW)`);
       p1Rows += tr("Loại cáp tải - Tổng số mét cáp", `Cáp tải: <b>${st.ropeStrands} × Ø${st.ropeDiameter}</b> (mm) &nbsp;|&nbsp; Tổng số mét cáp = <b>${st.ropeLength}</b> (mét)`);
-      const chainVal = st.compChainUse === "Không sử dụng"
-        ? "Không sử dụng"
-        : `Có sử dụng — Loại: <b>${escapeHtml(st.compChainType || "—")}</b> | Tổng: <b>${st.compChainLength || 0}</b> (mét)`;
-      p1Rows += tr("Xích bù tải", chainVal);
+      if (isCompRope) {
+        p1Rows += tr("Cáp bù tải", `<b>Có sử dụng</b> — Khối lượng do nhà cung cấp tính toán.${tri(true)}`);
+      } else if (st.compChainUse === "Không sử dụng") {
+        p1Rows += tr("Xích bù tải", `Không sử dụng${tri(wCompChain)}`);
+      } else {
+        const chType = String(st.compChainType || "FWBS").trim() || "FWBS";
+        const chainLen = (st.compChainLength !== "" && st.compChainLength !== undefined && st.compChainLength !== null) ? st.compChainLength : 0;
+        const hasPick = Number(st.compChainDia) > 0 && Number(st.compChainStrands) > 0;
+        const specPart = hasPick
+          ? `<b>${escapeHtml(chType)} ${escapeHtml(String(st.compChainStrands))}×Ø${escapeHtml(String(st.compChainDia))}</b> | Tổng: <b>${chainLen}</b> (mét)`
+          : `Loại: <b>${escapeHtml(chType)}</b> | Tổng: <b>${chainLen}</b> (mét)`;
+        p1Rows += tr("Xích bù tải", `Có — ${specPart}${tri(wCompChain)}`);
+      }
       p1Rows += tr("Rail dẫn hướng cabin", `<b>${escapeHtml(st.railCabinType)}</b> &nbsp;|&nbsp; Số lượng: <b>${st.railCabinQty}</b>`);
       p1Rows += tr("Rail dẫn hướng đối trọng", `<b>${escapeHtml(st.railCwtType)}</b> &nbsp;|&nbsp; Số lượng: <b>${st.railCwtQty}</b>`);
 
@@ -337,22 +365,23 @@
     }
 
     function printCurrentOption() {
-      setViewMode("preview");
-      renderPreview([state]);
+      if (currentViewMode !== "preview") {
+        setViewMode("preview");
+      } else {
+        renderPreview([state]);
+      }
       applyPreviewZoom(true);
-      setTimeout(() => {
-        window.print();
-        applyPreviewZoom(false);
-      }, 120);
+      window.addEventListener("afterprint", () => applyPreviewZoom(false), { once: true });
+      requestAnimationFrame(() => setTimeout(() => window.print(), 180));
     }
 
     function printAllOptions() {
-      setViewMode("preview");
+      if (currentViewMode !== "preview") {
+        setViewMode("preview");
+      }
       renderPreview(optionsList);
       applyPreviewZoom(true);
-      setTimeout(() => {
-        window.print();
-        applyPreviewZoom(false);
-      }, 150);
+      window.addEventListener("afterprint", () => applyPreviewZoom(false), { once: true });
+      requestAnimationFrame(() => setTimeout(() => window.print(), 180));
     }
 

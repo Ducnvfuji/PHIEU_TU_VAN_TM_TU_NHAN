@@ -100,6 +100,57 @@
           selector: '[name="doorAlignment"]'
         });
       }
+      if (typeof calcCompChain === "function") {
+        const cc = calcCompChain(st);
+        if (cc.isCompRopeRequired) {
+          list.push({
+            key: "compRope",
+            title: "Tốc độ > 3 m/s — bắt buộc dùng Cáp bù tải",
+            desc: "Mục 26 đã tự chuyển sang Cáp bù tải. Khối lượng do nhà cung cấp tính toán.",
+            selector: "#selCompChainUse"
+          });
+        } else if (cc.shouldUseChain && st.compChainUse === "Không sử dụng") {
+          list.push({
+            key: "compChainNeed",
+            title: "Vượt ngưỡng nội bộ — chưa bật xích bù tải",
+            desc: cc.advicePlain,
+            selector: "#selCompChainUse"
+          });
+        } else if (st.compChainUse === "Có sử dụng") {
+          if (!cc.ropeDiaFound) {
+            list.push({
+              key: "compRopeDiaMissing",
+              title: "Chưa có đơn trọng cáp tải để tính xích bù",
+              desc: cc.advicePlain,
+              selector: '[data-bind="ropeDiameter"]'
+            });
+          } else if (cc.evalStatus === "under" || cc.evalStatus === "over") {
+            list.push({
+              key: "compChainRatio",
+              title: cc.evalStatus === "under"
+                ? `Xích bù tải THIẾU BÙ (${cc.pct}% < ${Math.round(cc.minRatio * 100)}%)`
+                : `Xích bù tải DƯ BÙ (${cc.pct}% > ${Math.round(cc.maxRatio * 100)}%)`,
+              desc: cc.advicePlain,
+              selector: "#selCompChainDia"
+            });
+          } else if (cc.evalStatus === "unset" || cc.evalStatus === "invalid_qyc") {
+            list.push({
+              key: "compChainUnset",
+              title: "Xích bù tải chưa đủ thông số chọn cỡ / số sợi",
+              desc: cc.advicePlain,
+              selector: "#selCompChainDia"
+            });
+          }
+          if (cc.needsDeflectionGuide) {
+            list.push({
+              key: "compChainGuide",
+              title: "v > 1,75 m/s — lưu ý dẫn hướng vòng võng xích bù",
+              desc: "Xích không có bộ căng phải dẫn hướng gần vòng võng.",
+              selector: "#selCompChainUse"
+            });
+          }
+        }
+      }
       return list;
     }
 
@@ -225,6 +276,7 @@
         { label: "Độ sâu Hố PIT", get: o => `${o.pitDepth} mm` },
         { label: "Động cơ — Công suất", get: o => `${o.motorBrand === "Loại khác" ? (o.motorBrandCustom || "Loại khác") : o.motorBrand} ${o.motorModel} (${o.motorPower} kW)` },
         { label: "Biến tần / Cáp tải", get: o => `${o.inverterPower} kW · ${o.ropeStrands}×Ø${o.ropeDiameter} (${o.ropeLength}m)` },
+        { label: "Xích / Cáp bù tải", get: o => typeof formatCompChainCompareText === "function" ? formatCompChainCompareText(o) : (o.compChainUse === "Không sử dụng" ? "Không sử dụng" : `${o.compChainType || "FWBS"} (${o.compChainLength || 0}m)`) },
         { label: "Rail Cabin / Đối trọng", get: o => `${o.railCabinType} (SL ${o.railCabinQty}) / ${o.railCwtType} (SL ${o.railCwtQty})` },
         { label: "Model Carbin", get: o => o.cabinModelMode === "Chọn theo mẫu" ? o.cabinModel : "Kinh doanh chỉ định" },
         { label: "Tiêu chuẩn Phòng cháy", get: o => o.fireStandard },

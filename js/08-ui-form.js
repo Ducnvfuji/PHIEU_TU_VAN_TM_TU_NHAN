@@ -117,7 +117,7 @@
             if (el.checked) state[key] = el.value;
           } else if (el.type === "checkbox") {
             state[key] = el.checked;
-          } else if (el.type === "number") {
+          } else if (el.type === "number" || key === "compChainDia" || key === "compChainStrands") {
             state[key] = el.value === "" ? "" : Number(el.value);
           } else {
             state[key] = el.value;
@@ -232,6 +232,26 @@
         recalcRopeLength(false);
       }
 
+      if (typeof applyCompChainAuto === "function") {
+        const compAutoKeys = [
+          "floors", "avgFloorHeight", "ohHeight", "pitDepth",
+          "tractionRatio", "speed", "loadKg", "motorBrand", "motorModel",
+          "ropeStrands", "ropeDiameter",
+          "travelCableQty", "travelCableKgPerM", "ropeExtraLen", "ropeEndTieLen",
+          "chainExtraLen", "compRatioMin", "compRatioMax"
+        ];
+        if (compAutoKeys.includes(key)) {
+          applyCompChainAuto(state, "auto");
+          syncCompChainInputs();
+        } else if (key === "compChainDia" || key === "compChainStrands") {
+          applyCompChainAuto(state, "keepChoice");
+          syncCompChainInputs();
+        } else if (key === "compChainUse") {
+          applyCompChainAuto(state, "fillIfEmpty");
+          syncCompChainInputs();
+        }
+      }
+
       if (["loadKg", "speed", "floors", "stops", "doors", "doorCabinType", "elevatorRole"].includes(key)) {
         autoGenerateElevatorCode();
       }
@@ -290,6 +310,12 @@
           if (avgEl) avgEl.value = state.avgFloorHeight;
           if (trvEl) trvEl.value = state.travelHeight;
           recalcRopeLength(false);
+          if (typeof applyCompChainAuto === "function") {
+            applyCompChainAuto(state, "auto");
+            syncCompChainInputs();
+            updateCompChainUI();
+          }
+          if (typeof updateValidationStatusBar === "function") updateValidationStatusBar();
           updateFloorSummaryPreview();
           saveAllOptions();
         });
@@ -552,6 +578,168 @@
       renderNotesEditor();
     }
 
+    function syncCompChainInputs() {
+      const active = document.activeElement;
+      const map = [
+        ["selCompChainUse", "compChainUse"],
+        ["inpChainType", "compChainType"],
+        ["selCompChainDia", "compChainDia"],
+        ["selCompChainStrands", "compChainStrands"],
+        ["inpChainLen", "compChainLength"]
+      ];
+      map.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (!el || el === active) return;
+        const nextVal = state[key] ?? "";
+        if (String(el.value) !== String(nextVal)) el.value = nextVal;
+      });
+    }
+
+    function onAutoCatalogApplied() {
+      if (typeof applyCompChainAuto === "function") {
+        applyCompChainAuto(state, "auto");
+        syncCompChainInputs();
+      }
+      saveAllOptions();
+      updateAllDynamicUI();
+      renderOptionTabs();
+    }
+
+    function recalcCompChainManual() {
+      if (typeof applyCompChainAuto !== "function") return;
+      const res = applyCompChainAuto(state, "auto");
+      syncCompChainInputs();
+      saveAllOptions();
+      updateAllDynamicUI();
+      if (res.isCompRopeRequired) {
+        showToast("Tốc độ > 3 m/s: đã tự chuyển Mục 26 sang Cáp bù tải (KL do nhà cung cấp tính toán).");
+      } else if (state.compChainUse === "Có sử dụng" && res.hasValidChainPick) {
+        showToast(`Đã chọn tự động ${state.compChainType || "FWBS"} ${res.selStrands} sợi Ø${res.selDia} — Tổng ${res.totalChainLenM} m (${res.pct}%).`);
+      } else if (!res.ropeDiaFound) {
+        showToast(`Chưa có đơn trọng kg/m cho cáp tải Ø${res.ropeDia} mm trong bảng tra.`);
+      } else {
+        showToast("Chưa vượt ngưỡng nội bộ cần xích — giữ Không sử dụng.");
+      }
+    }
+
+    function applyCompChainSuggestion(strands, dia) {
+      if (typeof applyCompChainAuto !== "function") return;
+      state.compChainUse = "Có sử dụng";
+      if (!state.compChainType || state.compChainType === "Cáp bù tải") state.compChainType = "FWBS";
+      state.compChainStrands = Number(strands);
+      state.compChainDia = Number(dia);
+      applyCompChainAuto(state, "keepChoice");
+      syncCompChainInputs();
+      saveAllOptions();
+      updateAllDynamicUI();
+      showToast(`Đã áp dụng ${state.compChainStrands} sợi Ø${state.compChainDia} — Tổng ${state.compChainLength} m.`);
+    }
+
+    function updateCompChainUI() {
+      if (typeof ensureCompChainDefaults === "function") ensureCompChainDefaults(state);
+      if (typeof calcCompChain !== "function") return;
+
+      const res = calcCompChain(state);
+      const titleEl = document.getElementById("lblCompChainTitle");
+      const boxEl = document.getElementById("boxCompChain");
+      const useEl = document.getElementById("selCompChainUse");
+      const specsWrap = document.getElementById("compChainSpecFields");
+      const ropeNotice = document.getElementById("compRopeVendorNotice");
+      const btnRecalc = document.getElementById("btnRecalcCompChain");
+      const hintEl = document.getElementById("compChainHint");
+      const ct = document.getElementById("inpChainType");
+      const cd = document.getElementById("selCompChainDia");
+      const cs = document.getElementById("selCompChainStrands");
+      const cl = document.getElementById("inpChainLen");
+
+      // Sync if v > 3 m/s forces Comp Rope mode even on newly opened old .json files
+      if (res.isCompRopeRequired) {
+        state.compChainUse = "Có sử dụng";
+        state.compChainType = "Cáp bù tải";
+        state.compChainLength = "";
+        if (titleEl) titleEl.textContent = "Cáp bù tải";
+        if (boxEl) boxEl.classList.add("is-comp-rope");
+        if (useEl) {
+          useEl.value = "Có sử dụng";
+          useEl.disabled = true;
+        }
+        if (specsWrap) specsWrap.style.display = "none";
+        if (ropeNotice) ropeNotice.style.display = "flex";
+        if (btnRecalc) btnRecalc.style.display = "none";
+        if (hintEl) {
+          hintEl.className = "hint-box danger comp-chain-hint";
+          hintEl.innerHTML = `<div><b>⚠️ Cáp bù tải:</b> Tốc độ <b>${escapeHtml(String(res.speedVal))} m/s &gt; 3 m/s</b> — theo tiêu chuẩn bắt buộc dùng cáp bù tải. Khối lượng do nhà cung cấp tính toán.</div>`;
+        }
+        return;
+      }
+
+      // Normal Chain mode (v <= 3 m/s)
+      if (titleEl) titleEl.textContent = "Xích bù tải";
+      if (boxEl) boxEl.classList.remove("is-comp-rope");
+      if (useEl) useEl.disabled = false;
+      if (specsWrap) specsWrap.style.display = "flex";
+      if (ropeNotice) ropeNotice.style.display = "none";
+      if (btnRecalc) btnRecalc.style.display = "inline-flex";
+
+      syncCompChainInputs();
+      const noChain = state.compChainUse === "Không sử dụng";
+      if (ct) ct.disabled = noChain;
+      if (cd) cd.disabled = noChain;
+      if (cs) cs.disabled = noChain;
+      if (cl) cl.disabled = noChain;
+
+      if (!hintEl) return;
+
+      const guideLine = res.needsDeflectionGuide
+        ? `<div class="comp-hint-sub warn-txt">▲ Tốc độ <b>${escapeHtml(String(res.speedVal))} m/s &gt; 1,75 m/s</b>: xích không có bộ căng phải dẫn hướng gần vòng võng.</div>`
+        : "";
+      const tractionSub = !noChain
+        ? `<div class="comp-hint-sub muted-txt">${res.missingTravelCableWeight ? "Chưa nhập cáp điện (q<sub>d</sub> = 0) · " : ""}Kiểm tra lại traction, độ bền xích, điểm treo &amp; khe hở PIT.</div>`
+        : "";
+
+      if (noChain) {
+        if (res.shouldUseChain) {
+          hintEl.className = "hint-box warn comp-chain-hint";
+          hintEl.innerHTML = `<div><b>⚠️ Khuyến nghị dùng xích:</b> Vượt ngưỡng nội bộ (${escapeHtml(res.thresholdReasons.join(", "))}). Bấm <b>↻ Tự tính xích</b> hoặc chuyển sang <b>Có</b>.</div>${guideLine}`;
+        } else {
+          hintEl.className = "hint-box comp-chain-hint";
+          hintEl.innerHTML = `<div>ℹ️ Chưa vượt ngưỡng nội bộ cần xích (hành trình <b>${res.hanhTrinhM} m</b> ≤ 25 m) — tự động để <b>Không</b>. Kiểm tra lại traction nếu cần.</div>${guideLine}`;
+        }
+        return;
+      }
+
+      if (!res.ropeDiaFound) {
+        hintEl.className = "hint-box warn comp-chain-hint";
+        hintEl.innerHTML = `<div><b>⚠️ Thiếu bảng tra cáp tải:</b> ${escapeHtml(res.advicePlain)}</div>${guideLine}${tractionSub}`;
+        return;
+      }
+
+      if (res.evalStatus === "invalid_qyc" || res.evalStatus === "unset") {
+        const applyBtn = res.proposal.best
+          ? ` <button type="button" class="btn-comp-apply" onclick="applyCompChainSuggestion(${res.proposal.best.strands}, ${res.proposal.best.dia})">Áp dụng ${res.proposal.best.strands}×Ø${res.proposal.best.dia}</button>`
+          : "";
+        hintEl.className = "hint-box warn comp-chain-hint";
+        hintEl.innerHTML = `<div><b>⚠️ Lưu ý:</b> ${escapeHtml(res.advicePlain)}${applyBtn}</div>${guideLine}${tractionSub}`;
+        return;
+      }
+
+      const rangeText = `${Math.round(res.minRatio * 100)}%–${Math.round(res.maxRatio * 100)}%`;
+      const specSummary = `<b>${escapeHtml(state.compChainType || "FWBS")} ${res.selStrands} sợi Ø${res.selDia}</b> (1 sợi ≈ ${res.singleChainLenM} m · tổng ${res.totalChainLenM} m)`;
+
+      if (res.evalStatus === "ok") {
+        hintEl.className = "hint-box ok comp-chain-hint";
+        hintEl.innerHTML = `<div>✓ <b>ĐẠT ${res.pct}%</b> (khoảng ${rangeText}) — ${specSummary}.</div>${guideLine}${tractionSub}`;
+        return;
+      }
+
+      const labelTxt = res.evalStatus === "under" ? `THIẾU BÙ (${res.pct}% &lt; ${Math.round(res.minRatio * 100)}%)` : `DƯ BÙ (${res.pct}% &gt; ${Math.round(res.maxRatio * 100)}%)`;
+      const applyBtn = res.proposal.bestInRange
+        ? ` <button type="button" class="btn-comp-apply" onclick="applyCompChainSuggestion(${res.proposal.bestInRange.strands}, ${res.proposal.bestInRange.dia})">Áp dụng ${res.proposal.bestInRange.strands}×Ø${res.proposal.bestInRange.dia}</button>`
+        : "";
+      hintEl.className = "hint-box danger comp-chain-hint";
+      hintEl.innerHTML = `<div><b>⚠️ ${labelTxt}:</b> ${escapeHtml(res.advicePlain)}${applyBtn}</div>${guideLine}${tractionSub}`;
+    }
+
     function updateAllDynamicUI() {
       // Quick chips active state
       document.querySelectorAll("[data-qload]").forEach(b => b.classList.toggle("active", Number(b.getAttribute("data-qload")) === Number(state.loadKg)));
@@ -640,11 +828,7 @@
       if (typeof updateMotorAutoLock === "function") updateMotorAutoLock();
       if (typeof updateRailSpeedHint === "function") updateRailSpeedHint();
       renderCadPlan();
-      const noChain = state.compChainUse === "Không sử dụng";
-      const ct = document.getElementById("inpChainType");
-      const cl = document.getElementById("inpChainLen");
-      if (ct) ct.disabled = noChain;
-      if (cl) cl.disabled = noChain;
+      updateCompChainUI();
 
       // Model Cabin right hero preview
       const isPickMode = state.cabinModelMode === "Chọn theo mẫu";
