@@ -594,3 +594,179 @@ select.auto-locked {
     z-index: 1260;
   }
 }
+/* ===== FIX LỖI TRANG TRẮNG & NHẢY PHẦN TÊN / TRANG 1 KHI IN A4 ===== */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Ẩn toàn bộ thanh ghim, toolbar xem trước, modal, overlay */
+  .pinned-top-stack,
+  .preview-toolbar,
+  .modal-backdrop,
+  .zoom-overlay,
+  .toast {
+    display: none !important;
+  }
+
+  /* Khi in từ chế độ Xem trước, ẩn hẳn #editorView */
+  body.preview-mode #editorView {
+    display: none !important;
+  }
+  body.preview-mode #previewView {
+    display: block !important;
+  }
+
+  /* Triệt tiêu .app-shell { padding-top: 14px !important } và mọi offset ngoài .a4-page */
+  .app-shell,
+  #previewView,
+  #printContainerWrap,
+  #printContainer {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  /* Dùng block + footer absolute để tránh lỗi Chromium đẩy khối flex sang trang 2 */
+  .a4-page {
+    position: relative !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    height: 296mm !important;       /* Chừa 1mm chống làm tròn subpixel tạo trang trắng */
+    min-height: 0 !important;
+    max-height: 296mm !important;
+    margin: 0 !important;
+    padding: 5.5mm 8mm 11mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    overflow: visible !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .a4-page:first-child {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  .a4-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  .a4-page-body {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .p-footer {
+    position: absolute !important;
+    left: 8mm !important;
+    right: 8mm !important;
+    bottom: 4mm !important;
+    margin: 0 !important;
+  }
+
+  /* Siết nhẹ khoảng cách dọc để Trang 1 (cả hố khung thép) luôn lọt gọn 1 trang */
+  .p-header {
+    padding-bottom: 4px !important;
+    margin-bottom: 4px !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  .p-header img,
+  .p-header .p-logo-wrap img {
+    max-height: 36px !important;
+    width: auto !important;
+  }
+  .p-doc-title {
+    margin: 3px 0 2px !important;
+    line-height: 1.2 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  .p-doc-date {
+    margin-bottom: 4px !important;
+  }
+  .p-project-meta {
+    margin-bottom: 4px !important;
+    padding: 4px 7px !important;
+    line-height: 1.25 !important;
+  }
+  .p-staff-table {
+    margin-bottom: 4px !important;
+  }
+  .p-config-line {
+    margin: 3px 0 4px !important;
+    padding: 3px 7px !important;
+    line-height: 1.22 !important;
+  }
+  .p-table {
+    width: 100% !important;
+    margin-bottom: 3px !important;
+  }
+  .p-table th,
+  .p-table td {
+    padding: 2px 5px !important;
+    font-size: 9.2px !important;
+    line-height: 1.22 !important;
+  }
+  .p-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .p-sec-row td {
+    padding: 2.5px 5px !important;
+    font-size: 9.2px !important;
+  }
+  .p-notes-wrap {
+    margin-top: 5px !important;
+    padding: 4px 7px !important;
+  }
+  .p-note-row {
+    font-size: 9px !important;
+    line-height: 1.26 !important;
+    margin-bottom: 2px !important;
+  }
+  .p-warn-legend {
+    margin-top: 4px !important;
+    padding: 4px 7px !important;
+    font-size: 8.8px !important;
+    line-height: 1.25 !important;
+  }
+  .p-cad-frame svg {
+    max-height: 98mm !important;
+  }
+}
