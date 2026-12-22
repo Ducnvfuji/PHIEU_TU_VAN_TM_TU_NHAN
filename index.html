@@ -543,7 +543,7 @@
             <!-- THIẾT BỊ CHÍNH: 2 CỘT CÂN ĐỐI (Trái: Động cơ, Biến tần, Cáp tải | Phải: Xích bù tải, Rail cabin, Rail đối trọng) -->
             <div class="sub-divider">
               <span>Động cơ, Tủ điều khiển - Biến tần, Cáp tải, Xích bù tải &amp; Rail dẫn hướng</span>
- <button type="button" class="btn btn-sm btn-outline-red" onclick="applyCatalogSuggestion(true)">⚡ Gợi ý Động cơ &amp; Rail theo tải &amp; tốc độ</button>
+ <button type="button" class="btn btn-sm btn-outline-red" onclick="applyCatalogSuggestion(true); if (typeof onAutoCatalogApplied === 'function') onAutoCatalogApplied();">⚡ Gợi ý Động cơ &amp; Rail theo tải &amp; tốc độ</button>
             </div>
 
             <div class="col-6" style="display:flex;flex-direction:column;gap:12px;">
@@ -618,20 +618,92 @@
             </div>
 
             <div class="col-6" style="display:flex;flex-direction:column;gap:12px;">
-              <!-- Xích bù tải -->
-              <div class="field">
-                <label class="field-label"><span><span class="item-no">26</span> Xích bù tải</span></label>
-                <div class="input-row">
-                  <select data-bind="compChainUse" style="flex:1;">
-                    <option value="Không sử dụng">Không sử dụng</option>
-                    <option value="Có sử dụng">Có sử dụng</option>
+              <!-- Xích bù tải / Cáp bù tải -->
+              <div class="field" id="boxCompChain">
+                <label class="field-label">
+                  <span><span class="item-no">26</span> <span id="lblCompChainTitle">Xích bù tải</span></span>
+                  <button type="button" class="btn btn-sm" id="btnRecalcCompChain" onclick="recalcCompChainManual()" title="Tự chọn cỡ xích &amp; số sợi gần 100% nhất trong khoảng cho phép">↻ Tự tính xích</button>
+                </label>
+                <div class="comp-chain-row">
+                  <select data-bind="compChainUse" id="selCompChainUse" class="comp-use-sel" aria-label="Có sử dụng xích bù tải hay không">
+                    <option value="Không sử dụng">Không</option>
+                    <option value="Có sử dụng">Có</option>
                   </select>
-                  <input type="text" data-bind="compChainType" id="inpChainType" placeholder="Loại xích" style="width:120px;" />
-                  <div class="input-group" style="max-width:115px;">
-                    <input type="number" data-bind="compChainLength" id="inpChainLen" placeholder="0" />
-                    <span class="input-suffix">mét</span>
+                  <div class="comp-chain-specs" id="compChainSpecFields">
+                    <input type="text" data-bind="compChainType" id="inpChainType" class="comp-type-inp" placeholder="FWBS" title="Loại xích bù tải" />
+                    <div class="input-group comp-dia-grp" title="Đường kính xích (mm)">
+                      <span class="input-prefix">Ø</span>
+                      <select data-bind="compChainDia" id="selCompChainDia" aria-label="Đường kính xích">
+                        <option value="">--</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="16">16</option>
+                      </select>
+                      <span class="input-suffix">mm</span>
+                    </div>
+                    <div class="input-group comp-strand-grp" title="Số sợi xích">
+                      <select data-bind="compChainStrands" id="selCompChainStrands" aria-label="Số sợi xích">
+                        <option value="">--</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                      </select>
+                      <span class="input-suffix">sợi</span>
+                    </div>
+                    <div class="input-group comp-len-grp" title="Tổng chiều dài tất cả các sợi (mét)">
+                      <input type="number" step="0.1" data-bind="compChainLength" id="inpChainLen" placeholder="0" aria-label="Tổng số mét xích" />
+                      <span class="input-suffix">mét</span>
+                    </div>
+                  </div>
+                  <div class="comp-rope-vendor-notice" id="compRopeVendorNotice" style="display:none;">
+                    Khối lượng do nhà cung cấp tính toán.
                   </div>
                 </div>
+                <div id="compChainHint" class="hint-box comp-chain-hint"></div>
+                <details class="comp-chain-adv" id="compChainAdv">
+                  <summary>⚙ Tham số tính xích (mặc định)</summary>
+                  <div class="comp-adv-grid">
+                    <div class="input-group comp-adv-item" title="Số sợi cáp điện đi cùng cabin">
+                      <span class="input-prefix">Cáp điện</span>
+                      <input type="number" min="0" step="1" data-bind="travelCableQty" />
+                      <span class="input-suffix">sợi</span>
+                    </div>
+                    <div class="input-group comp-adv-item" title="Khối lượng 1 sợi cáp điện (kg/m)">
+                      <span class="input-prefix">q<sub>d</sub></span>
+                      <input type="number" min="0" step="0.01" data-bind="travelCableKgPerM" />
+                      <span class="input-suffix">kg/m</span>
+                    </div>
+                    <div class="input-group comp-adv-item" title="Chiều dài xích cộng thêm cho 1 sợi (m)">
+                      <span class="input-prefix">Xích +</span>
+                      <input type="number" min="0" step="0.5" data-bind="chainExtraLen" />
+                      <span class="input-suffix">m</span>
+                    </div>
+                    <div class="input-group comp-adv-item" title="Hệ số mức bù tối thiểu (0.8 = 80%)">
+                      <span class="input-prefix">Min</span>
+                      <input type="number" min="0.1" max="1.5" step="0.01" data-bind="compRatioMin" />
+                    </div>
+                    <div class="input-group comp-adv-item" title="Hệ số mức bù tối đa (1.05 = 105%)">
+                      <span class="input-prefix">Max</span>
+                      <input type="number" min="0.5" max="2" step="0.01" data-bind="compRatioMax" />
+                    </div>
+                    <div class="input-group comp-adv-item" title="Chiều dài cáp cộng thêm dùng tính ngầm xích (m)">
+                      <span class="input-prefix">Cáp +</span>
+                      <input type="number" min="0" step="0.5" data-bind="ropeExtraLen" />
+                      <span class="input-suffix">m</span>
+                    </div>
+                    <div class="input-group comp-adv-item" title="Chiều dài cáp đầu buộc dùng tính ngầm xích (m)">
+                      <span class="input-prefix">Đầu buộc</span>
+                      <input type="number" min="0" step="0.1" data-bind="ropeEndTieLen" />
+                      <span class="input-suffix">m</span>
+                    </div>
+                  </div>
+                </details>
               </div>
 
               <!-- Rail cabin -->
@@ -1198,6 +1270,7 @@
   <script src="js/02c-assets-loader.js"></script>
   <script src="js/03-state.js"></script>
   <script src="js/04-rules-calc.js"></script>
+  <script src="js/04a-calc-comp-chain.js"></script>
   <script src="js/05-thumbs-svg.js"></script>
   <script src="js/06a-cad-shaft-types.js"></script>
   <script src="js/06-cad-svg.js"></script>
