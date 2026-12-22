@@ -667,21 +667,21 @@
         </div>
         <div class="card-body">
           <div class="form-grid">
-            <!-- Mục 28, 29, 30, 31 xếp hàng bên trái | Xem trước Model Carbin lớn bên phải -->
+            <!-- Mục 28, 29, 30, 31 xếp hàng bên trái | Xem trước Model Cabin lớn bên phải -->
             <div class="col-7" style="display:flex;flex-direction:column;gap:11px;">
               <div class="field">
-                <label class="field-label"><span><span class="item-no">29</span> Model Carbin (48 mẫu hoặc Kinh doanh chỉ định)</span></label>
+                <label class="field-label"><span><span class="item-no">29</span> Model Cabin (48 mẫu hoặc Kinh doanh chỉ định)</span></label>
                 <div class="input-row">
                   <div class="option-group">
                     <label class="option-pill"><input type="radio" name="cabinModelMode" value="Chọn theo mẫu" data-bind="cabinModelMode" /> Chọn theo mẫu</label>
                     <label class="option-pill"><input type="radio" name="cabinModelMode" value="Do Kinh doanh chỉ định" data-bind="cabinModelMode" /> Do Kinh doanh chỉ định</label>
                   </div>
-                  <button type="button" class="btn btn-primary" id="btnPickCabinModel" onclick="openCabinModal()">🖼️ Chọn 48 mẫu Carbin</button>
+                  <button type="button" class="btn btn-primary" id="btnPickCabinModel" onclick="openCabinModal()">🖼️ Chọn 48 mẫu Cabin</button>
                 </div>
               </div>
 
               <div class="field">
-                <label class="field-label"><span><span class="item-no">30</span> Vách trước Carbin</span></label>
+                <label class="field-label"><span><span class="item-no">30</span> Vách trước Cabin</span></label>
                 <div class="input-row">
                   <select data-bind="wallFrontMode" style="flex:1.2;">
                     <option value="Đồng bộ theo model cabin">Đồng bộ theo model cabin</option>
@@ -697,7 +697,7 @@
               </div>
 
               <div class="field">
-                <label class="field-label"><span><span class="item-no">31</span> Hai vách bên Carbin</span></label>
+                <label class="field-label"><span><span class="item-no">31</span> Hai vách bên Cabin</span></label>
                 <div class="input-row">
                   <select data-bind="wallSideMode" style="flex:1.2;">
                     <option value="Đồng bộ theo model cabin">Đồng bộ theo model cabin</option>
@@ -713,7 +713,7 @@
               </div>
 
               <div class="field">
-                <label class="field-label"><span><span class="item-no">32</span> Vách sau Carbin</span></label>
+                <label class="field-label"><span><span class="item-no">32</span> Vách sau Cabin</span></label>
                 <div class="input-row">
                   <select data-bind="wallBackMode" style="flex:1.2;">
                     <option value="Đồng bộ theo model cabin">Đồng bộ theo model cabin</option>
@@ -729,12 +729,12 @@
               </div>
             </div>
 
-            <!-- Cột phải hiển thị khung chọn Model Carbin cân đối -->
+            <!-- Cột phải hiển thị khung chọn Model Cabin cân đối -->
             <div class="col-5">
               <div class="cabin-hero-card" id="cabinHeroCard">
                 <div class="cabin-hero-thumb" id="selectedCabinThumb" title="Ấn giữ để phóng to"></div>
                 <div style="text-align:center;">
-                  <div style="font-size:11.5px;color:var(--muted);">Model Carbin đang chọn</div>
+                  <div style="font-size:11.5px;color:var(--muted);">Model Cabin đang chọn</div>
                   <div style="font-size:15px;font-weight:800;color:var(--red);" id="selectedCabinName">FJA-C03-TC</div>
                   <div class="zoom-tip">💡 Ấn giữ vào ảnh để phóng to xem chi tiết</div>
                 </div>
@@ -770,7 +770,7 @@
             <!-- Mục 34: Tay vịn (8 mẫu thu gọn trên 1 hàng) -->
             <div class="field col-12">
               <label class="field-label">
-                <span><span class="item-no">35</span> Tay vịn Carbin</span>
+                <span><span class="item-no">35</span> Tay vịn Cabin</span>
                 <span class="zoom-tip">8 mẫu hiển thị 1 hàng — ấn giữ ảnh để phóng to</span>
               </label>
               <div class="input-row">
@@ -789,10 +789,10 @@
 
             <div class="sub-divider">Cửa thang máy, Khung bao cửa, Tiêu chuẩn Phòng cháy &amp; Đối trọng - Giảm chấn</div>
 
-            <!-- 3 cột: Cửa Carbin + Phòng cháy | Cửa Tầng chính + Khung bao + Hiển thị ngang | Cửa Tầng khác + Khung bao + Hiển thị ngang -->
+            <!-- 3 cột: Cửa Cabin + Phòng cháy | Cửa Tầng chính + Khung bao + Hiển thị ngang | Cửa Tầng khác + Khung bao + Hiển thị ngang -->
             <div class="col-4" style="display:flex;flex-direction:column;gap:12px;">
               <div class="field">
-                <label class="field-label"><span><span class="item-no">36</span> Cửa Carbin</span></label>
+                <label class="field-label"><span><span class="item-no">36</span> Cửa Cabin</span></label>
                 <div class="option-group" style="margin-bottom:3px;">
                   <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox" data-bind="doorCabinMat" /> Inox</label>
                   <label class="option-pill"><input type="radio" name="doorCabinMat" value="Inox xen kính" data-bind="doorCabinMat" /> Inox xen kính</label>
@@ -1029,6 +1029,10 @@
         <div class="card-header" onclick="onCardHeaderClick(this, event)">
           <h2>6. PHẦN NỘI DUNG LƯU Ý VỀ THANG MÁY [PHÒNG QLHĐ &amp; KINH DOANH ĐỌC KỸ]</h2>
           <div class="card-header-right">
+            <div class="note-tpl-menu" id="noteTplMenu" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-sm note-tpl-trigger" id="btnNoteTplMenu" onclick="toggleNoteTemplateMenu(event)" aria-expanded="false" aria-haspopup="true">📋 Mẫu lưu ý ▾</button>
+              <div class="note-tpl-dropdown" id="noteTplDropdown" role="menu" aria-label="Chọn mẫu lưu ý tự động"></div>
+            </div>
             <button type="button" class="btn btn-sm btn-outline-red" onclick="event.stopPropagation(); addNoteItem()">+ Thêm lưu ý</button>
             <span class="card-tag">Trang 2</span>
             <button type="button" class="card-acc-btn" onclick="toggleCardAccordion(this, event)">▾ Thu gọn</button>
@@ -1074,7 +1078,7 @@
   <div class="modal-backdrop" id="cabinModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>🖼️ Chọn Model Carbin (48 mẫu)</h3>
+        <h3>🖼️ Chọn Model Cabin (48 mẫu)</h3>
         <div style="display:flex;align-items:center;gap:8px;">
           <input type="text" id="cabinSearchInput" placeholder="Tìm mã mẫu (VD: C03, ECO, LC...)" style="width:240px;height:32px;" oninput="renderCabinModalGrid()" />
           <button type="button" class="btn btn-sm" onclick="closeModal('cabinModal')">✕ Đóng</button>
