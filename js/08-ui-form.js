@@ -2,11 +2,33 @@
        5. PRESS-AND-HOLD ZOOM HANDLER
        ========================================================================== */
     let zoomTimer = null;
+    function cancelHoldZoom() {
+      clearTimeout(zoomTimer);
+      zoomTimer = null;
+      const ov = document.getElementById("zoomOverlay");
+      if (ov) ov.classList.remove("show");
+    }
+    window.addEventListener("scroll", cancelHoldZoom, { passive: true, capture: true });
+
     function attachHoldZoom(el, code, kind) {
       const stageClass = kind === "cabin" ? "tall" : (kind === "handrail" ? "rail" : "wide");
-      const startHold = () => {
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+
+      const startHold = (e) => {
+        if (e && e.type === "mousedown" && e.button !== 0) return;
         clearTimeout(zoomTimer);
+        moved = false;
+        if (e && e.touches && e.touches.length) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        } else {
+          startX = e ? e.clientX : 0;
+          startY = e ? e.clientY : 0;
+        }
         zoomTimer = setTimeout(() => {
+          if (moved) return;
           const ov = document.getElementById("zoomOverlay");
           const st = document.getElementById("zoomStage");
           const cp = document.getElementById("zoomCaption");
@@ -20,17 +42,30 @@
           }
         }, 260);
       };
-      const endHold = () => {
-        clearTimeout(zoomTimer);
-        const ov = document.getElementById("zoomOverlay");
-        if (ov) ov.classList.remove("show");
+
+      const onTouchMove = (e) => {
+        if (!e || !e.touches || !e.touches.length) {
+          moved = true;
+          cancelHoldZoom();
+          return;
+        }
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        const dy = Math.abs(e.touches[0].clientY - startY);
+        if (dx > 8 || dy > 8) {
+          moved = true;
+          cancelHoldZoom();
+        }
       };
+
       el.addEventListener("mousedown", startHold);
       el.addEventListener("touchstart", startHold, { passive: true });
-      el.addEventListener("mouseup", endHold);
-      el.addEventListener("mouseleave", endHold);
-      el.addEventListener("touchend", endHold);
-      el.addEventListener("touchcancel", endHold);
+      el.addEventListener("touchmove", onTouchMove, { passive: true });
+      el.addEventListener("wheel", cancelHoldZoom, { passive: true });
+      el.addEventListener("mouseup", cancelHoldZoom);
+      el.addEventListener("mouseleave", cancelHoldZoom);
+      el.addEventListener("touchend", cancelHoldZoom);
+      el.addEventListener("touchcancel", cancelHoldZoom);
+      el.addEventListener("contextmenu", (e) => e.preventDefault());
     }
 
     /* ==========================================================================
@@ -97,6 +132,19 @@
       });
     }
 
+    function applyDefaultBuffers() {
+      if (state.elevatorRole === "Thang Homelift") {
+        state.bufferCabin = "Cao su";
+        state.bufferCwt = "Cao su";
+      } else if (state.motorBrand === "FUJI-JAPAN (FEGL)") {
+        state.bufferCabin = "Thủy lực";
+        state.bufferCwt = "Thủy lực";
+      } else {
+        state.bufferCabin = "Thủy lực";
+        state.bufferCwt = "Cao su";
+      }
+    }
+
     function handleFieldSideEffects(key) {
       if (key === "elevatorRole") {
         if (state.elevatorRole === "Thang Homelift") {
@@ -110,9 +158,14 @@
         } else {
           if (state.cabinH === 2150) state.cabinH = 2350;
           if (state.doorH === 2000) state.doorH = 2100;
+          state.cwtType = "Tiêu chuẩn";
+          state.cwtMatConcrete = true;
+          state.cwtMatSteel = false;
+          state.cwtWeightNote = "Nhà máy xác định theo tải trọng thang";
           if (state.safetyGearPos === "Bố trí theo thang homelift") state.safetyGearPos = "Phía dưới Cabin";
           if (state.pulleyPos === "Bố trí theo thang homelift") state.pulleyPos = "Phía trên Cabin";
         }
+        applyDefaultBuffers();
         syncStateToInputs();
       }
 
@@ -152,13 +205,27 @@
         }
       }
       if (["loadKg", "speed"].includes(key)) {
+        const prevMotorBrand = state.motorBrand;
         applyCatalogSuggestion(false);
+        if (state.motorBrand !== prevMotorBrand) {
+          applyDefaultBuffers();
+          syncStateToInputs();
+        }
       }
-      if (key === "motorBrand" && state.motorBrand !== "Loại khác") {
-        applyCatalogSuggestion(false);
+      if (key === "motorBrand") {
+        if (state.motorBrand !== "Loại khác") {
+          applyCatalogSuggestion(false);
+        }
+        applyDefaultBuffers();
+        syncStateToInputs();
       }
       if (key === "motorModel") {
+        const prevMotorBrand = state.motorBrand;
         onMotorModelSelected();
+        if (state.motorBrand !== prevMotorBrand) {
+          applyDefaultBuffers();
+          syncStateToInputs();
+        }
       }
 
       if (["ohHeight", "pitDepth", "ropeStrands", "tractionRatio"].includes(key)) {
@@ -254,6 +321,191 @@
         el.appendChild(card);
       });
     }
+
+    /* ==========================================================================
+       6B. MẪU LƯU Ý TỰ ĐỘNG (ĐỀ MỤC 6)
+       ========================================================================== */
+    const NOTE_TEMPLATES = [
+      {
+        id: "mr",
+        title: "THANG CÓ PHÒNG MÁY",
+        mode: "replace",
+        items: [
+          "Chừa các lỗ trên sàn phòng máy theo bản vẽ FujiAlpha cung cấp.",
+          "Chủ đầu tư lắp cửa phòng máy có khóa và lắp đèn chiếu sáng trong phòng máy.",
+          "Chủ đầu tư làm lối đi hoặc cầu thang bộ lên phòng máy."
+        ]
+      },
+      {
+        id: "mrl",
+        title: "THANG KHÔNG PHÒNG MÁY",
+        mode: "replace",
+        items: [
+          "Lắp cửa tại vị trí dầm đặt máy để thi công lắp đặt và đảm bảo có lối tiếp cận cửa vào hố thang.",
+          "Làm cầu thang hoặc thang kỹ thuật tiếp cận vị trí lắp đặt động cơ phục vụ lắp đặt, bảo trì bảo dưỡng.",
+          "Dầm đặt máy tại 4 mặt hố thang phải đồng cấp và đảm bảo chịu lực theo bản vẽ thang máy.",
+          "Bổ sung hoặc đục các lỗ để lắp cửa tầng, hộp gọi tầng, các lỗ gác dầm động cơ trên đỉnh hố thang theo bản vẽ.",
+          "Hoàn thiện phần xây dựng liên quan tới giếng thang sau khi bên nhà thầu thang máy thi công lắp đặt.",
+          "Các hạng mục nhà thầu thang máy thi công như: các vị trí lắp hộp gọi tầng, cửa tầng, lỗ gác dầm động cơ, v.v."
+        ]
+      },
+      {
+        id: "mrl-steel-indoor",
+        title: "THANG KHÔNG PHÒNG MÁY + KHUNG THÉP TRONG NHÀ",
+        mode: "replace",
+        items: [
+          "Khung thép được lắp đặt từ Pit đến hết OH.",
+          "Khung giếng thang ốp kính khuôn tranh từ tầng 1 tới hết khung thép trừ vị trí đặt máy.",
+          "Vị trí đặt máy ốp inox mặt trước & sau cao 300mm hoặc kính có cắt khuyết.",
+          "Ốp bao che bao gồm cả tum thang và tấm che nóc thang máy.",
+          "Nhà thầu cung cấp khung, kính và cửa nhôm (kính) tiếp cận khu vực đặt động cơ.",
+          "Chủ đầu tư hoàn thiện khe hở giữa khung giếng thang - công trình sau khi lắp xong thang.",
+          "Khối lượng khung thép theo bảng khối lượng đi kèm."
+        ]
+      },
+      {
+        id: "mrl-steel-indoor-outdoor-top",
+        title: "THANG KHÔNG PHÒNG MÁY + KHUNG THÉP TRONG NHÀ - TUM NGOÀI TRỜI",
+        mode: "replace",
+        items: [
+          "Khung thép được lắp đặt từ Pit đến hết OH.",
+          "Khung giếng thang ốp kính khuôn tranh từ tầng 1 tới hết khung thép.",
+          "Tum thang chủ đầu tư xây bao che ngoài trời hoặc ốp kính phủ theo yêu cầu kỹ thuật từ nhà thầu thang máy.",
+          "Chủ đầu tư bố trí cửa tiếp cận tum thang máy tại vị trí đặt động cơ.",
+          "Chủ đầu tư hoàn thiện khe hở giữa khung giếng thang - công trình sau khi lắp xong thang.",
+          "Khối lượng khung thép theo bảng khối lượng đi kèm."
+        ]
+      },
+      {
+        id: "mrl-steel-outdoor",
+        title: "THANG KHÔNG PHÒNG MÁY + KHUNG THÉP NGOÀI TRỜI",
+        mode: "replace",
+        items: [
+          "Ốp kính cường lực chịu nhiệt 2 lớp bao quanh giếng thang đến vị trí gác máy.",
+          "Từ điểm gác máy ốp kính Solar cường lực 2 lớp chịu nhiệt xung quanh và nóc giếng thang.",
+          "Nhà thầu cung cấp khung, kính và cửa nhôm (kính) tiếp cận khu vực đặt động cơ.",
+          "Chủ đầu tư hoàn thiện khe hở giữa khung giếng thang - công trình sau khi lắp xong thang.",
+          "Khối lượng khung thép theo bảng khối lượng đi kèm."
+        ]
+      },
+      {
+        id: "mrl-steel-homelift",
+        title: "THANG KHÔNG PHÒNG MÁY + KHUNG THÉP TRONG NHÀ - HOMELIFT",
+        mode: "replace",
+        items: [
+          "Khung thép được lắp đặt từ Pit đến hết OH.",
+          "Khung giếng thang ốp kính khuôn tranh từ tầng 1 tới hết khung thép trừ vị trí đặt máy.",
+          "Vị trí đặt máy ốp inox mặt trước & sau cao 300mm hoặc kính có cắt khuyết.",
+          "Nhà thầu cung cấp khung, kính và cửa nhôm (kính) tiếp cận khu vực đặt động cơ.",
+          "Chủ đầu tư hoàn thiện khe hở giữa khung giếng thang - công trình sau khi lắp xong thang.",
+          "Thang có tốc độ chạy 0.3 m/s theo QCVN 32:2018/BLĐTBXH.",
+          "Nhà máy cấp thêm 1 thiết bị chặn cơ khí (cột chống) đảm bảo khoảng không gian giữa đáy giếng thang và cabin phải chứa được một khối chữ nhật kích thước nhỏ nhất 1370×450×600 mm hoặc 600×500×1290 mm (theo mục 3.3.2 - QCVN 32:2018/BLĐTBXH).",
+          "Nhà máy thiết kế tay nối cáp G.O.V đảm bảo không va chạm với đối trọng G.O.V khi lắp đặt.",
+          "Khối lượng khung thép theo bảng khối lượng đi kèm."
+        ]
+      },
+      {
+        id: "low-pit",
+        title: "PIT THẤP <= 1000mm",
+        mode: "append",
+        items: [
+          "Thang máy có Pit thấp không đảm bảo cao độ hố Pit theo QCVN 02:2019/BLĐTBXH.",
+          "Công trình kiểm định tư nhân do không đảm bảo không gian an toàn phía trên (dưới) giếng thang.",
+          "Nhà máy thiết kế tay nối cáp G.O.V đảm bảo không va chạm với đối trọng G.O.V khi lắp đặt."
+        ]
+      }
+    ];
+
+    function renderNoteTemplateMenu() {
+      const dd = document.getElementById("noteTplDropdown");
+      if (!dd) return;
+      const replaceCards = NOTE_TEMPLATES.filter(t => t.mode !== "append");
+      const appendCards = NOTE_TEMPLATES.filter(t => t.mode === "append");
+      const buildCard = (t) => {
+        const isAppend = t.mode === "append";
+        return `
+          <button type="button" class="note-tpl-card${isAppend ? " is-append" : ""}" role="menuitem" onclick="applyNoteTemplate('${escapeHtml(t.id)}')">
+            <span class="note-tpl-title">${escapeHtml(t.title)}</span>
+            <span class="note-tpl-meta">
+              <span>${t.items.length} mục lưu ý</span>
+              <span class="note-tpl-badge${isAppend ? " append" : ""}">${isAppend ? "+ Cộng thêm vào cuối" : "Điền từ mục 7"}</span>
+            </span>
+          </button>
+        `;
+      };
+      dd.innerHTML = `
+        <div class="note-tpl-head">
+          Chọn mẫu cấu hình để giữ nguyên <b>6 mục lưu ý đầu</b> và tự điền từ <b>mục 7</b>. Thẻ <b>PIT THẤP</b> sẽ cộng thêm vào cuối mà không ghi đè.
+        </div>
+        ${replaceCards.map(buildCard).join("")}
+        ${appendCards.length ? `<div class="note-tpl-divider"></div>${appendCards.map(buildCard).join("")}` : ""}
+      `;
+    }
+
+    function toggleNoteTemplateMenu(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById("noteTplDropdown");
+      const btn = document.getElementById("btnNoteTplMenu");
+      if (!dd) return;
+      if (!dd.hasChildNodes()) renderNoteTemplateMenu();
+      const willOpen = !dd.classList.contains("open");
+      dd.classList.toggle("open", willOpen);
+      if (btn) btn.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function closeNoteTemplateMenu() {
+      const dd = document.getElementById("noteTplDropdown");
+      const btn = document.getElementById("btnNoteTplMenu");
+      if (dd) dd.classList.remove("open");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    function applyNoteTemplate(tplId) {
+      const tpl = NOTE_TEMPLATES.find(t => t.id === tplId);
+      if (!tpl) return;
+      if (!Array.isArray(state.notes)) state.notes = [];
+
+      if (tpl.mode === "append") {
+        const existing = new Set(state.notes.map(x => String(x || "").trim()).filter(Boolean));
+        const toAdd = tpl.items.filter(line => !existing.has(line.trim()));
+        closeNoteTemplateMenu();
+        if (!toAdd.length) {
+          showToast(`Các lưu ý "${tpl.title}" đã có sẵn trong danh sách.`);
+          return;
+        }
+        state.notes.push(...toAdd);
+        saveAllOptions();
+        renderNotesEditor();
+        const box = document.getElementById("notesEditorContainer");
+        if (box && box.lastElementChild) {
+          box.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        showToast(`Đã cộng thêm ${toAdd.length} lưu ý "${tpl.title}".`);
+        return;
+      }
+
+      const base = state.notes.slice(0, 6);
+      state.notes = base.concat(tpl.items);
+      saveAllOptions();
+      renderNotesEditor();
+      closeNoteTemplateMenu();
+      const box = document.getElementById("notesEditorContainer");
+      if (box && box.children[base.length]) {
+        box.children[base.length].scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      showToast(`Đã điền ${tpl.items.length} lưu ý mẫu "${tpl.title}" từ mục ${base.length + 1} (giữ nguyên ${base.length} mục đầu).`);
+    }
+
+    document.addEventListener("DOMContentLoaded", renderNoteTemplateMenu);
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("noteTplMenu");
+      if (menu && !menu.contains(e.target)) {
+        closeNoteTemplateMenu();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeNoteTemplateMenu();
+    });
 
     function renderNotesEditor() {
       const box = document.getElementById("notesEditorContainer");
@@ -394,7 +646,7 @@
       if (ct) ct.disabled = noChain;
       if (cl) cl.disabled = noChain;
 
-      // Model Carbin right hero preview
+      // Model Cabin right hero preview
       const isPickMode = state.cabinModelMode === "Chọn theo mẫu";
       setDisp("btnPickCabinModel", isPickMode ? "inline-flex" : "none");
       const heroThumb = document.getElementById("selectedCabinThumb");
